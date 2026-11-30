@@ -34,7 +34,8 @@ printf 'synthetic private note\n' > "$workspace/.private/recovery.txt"
 printf 'excluded\n' > "$workspace/.scratch/probe"
 printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
-openclaw agents add EMORI --workspace "$workspace" --non-interactive --json > "$TMPDIR/agent.json"
+cd "$workspace"
+openclaw agent-system install --skip-setup --json > "$TMPDIR/agent.json"
 jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
 ```
 
