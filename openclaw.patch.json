@@ -63,12 +63,5 @@
         }
       }
     }
-  },
-  "skills": {
-    "workshop": {
-      "autonomous": {
-        "mode": "off"
-      }
-    }
   }
 }
