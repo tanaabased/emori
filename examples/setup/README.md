@@ -2,12 +2,12 @@
 
 ## What this example does
 
-Runs my full setup twice in an isolated OpenClaw profile to check configuration
-and repeatability. Covers a loaded Canon plugin exposing skills, manifest-declared models,
-iMessage routing and send-only messaging, SQLite vector loading, and disabled
-Workshop background learning. Host session visibility and clean checkouts must
-survive both passes. Agent System owns the required Codex dependency pair;
-this scenario checks its requirement rather than adding another pin.
+Runs my full setup in an isolated OpenClaw profile to check configuration and
+repeatability. Covers a loaded Canon plugin exposing skills, manifest-declared
+models, iMessage routing and send-only messaging, SQLite vector loading, and
+preservation of unset and explicit Workshop modes. Host session visibility and
+clean checkouts must survive setup. Agent System owns the required Codex dependency
+pair; this scenario checks its requirement rather than adding another pin.
 
 The `--yes` consent applies only to this isolated CI profile. Automatic cron
 execution is disabled so registered schedules cannot start model turns during
@@ -152,8 +152,11 @@ openclaw config get bindings --json | jq -e '
 '
 ! openclaw config get session.dmScope --json >/dev/null 2>&1
 
-# should disable Workshop background learning
-openclaw config get skills.workshop.autonomous.mode --json | jq -e '. == "off"'
+# should leave Workshop mode unset on first install
+jq -e '
+  ((.skills // {}) | has("workshop") | not) and
+  ((.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not)
+' "$OPENCLAW_CONFIG_PATH"
 
 # should preserve collaboration-managed session visibility after workspace setup
 openclaw config get tools.sessions.visibility --json | jq -e '. == "all"'
@@ -186,9 +189,10 @@ openclaw hooks list --json | jq -e '
 # should converge on full repeat reconciliation without renewed policy or model drift
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
-for section in agents bindings channels hooks skills tools; do
+for section in agents bindings channels hooks tools; do
   openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-before.json"
 done
+jq -S '.skills' "$OPENCLAW_CONFIG_PATH" > "${TMPDIR}/skills-before.json"
 openclaw agent-system install --yes --json | tee "${TMPDIR}/setup-reinstall.json"
 jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
   .blocked == null and ((.unattempted // []) | length == 0) and
@@ -197,11 +201,30 @@ jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
       any($outcomes[]; .component == "setup" and .stepId == $stepId))) and
   all(.outcomes[] | select(.component == "setup"); .status == "unchanged")
 ' "${TMPDIR}/setup-reinstall.json"
-for section in agents bindings channels hooks skills tools; do
+for section in agents bindings channels hooks tools; do
   openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-after.json"
   cmp "${TMPDIR}/${section}-before.json" "${TMPDIR}/${section}-after.json"
 done
+jq -S '.skills' "$OPENCLAW_CONFIG_PATH" > "${TMPDIR}/skills-after.json"
+cmp "${TMPDIR}/skills-before.json" "${TMPDIR}/skills-after.json"
+jq -e '(.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not' "$OPENCLAW_CONFIG_PATH"
 openclaw config validate --json | jq -e '.valid == true'
+
+# should preserve each explicit Workshop mode during ordinary setup
+set -euo pipefail
+cd "$GITHUB_WORKSPACE"
+for mode in off propose auto; do
+  openclaw config set plugins.entries.skill-workshop.config.autonomous.mode "\"$mode\"" --strict-json
+  openclaw agent-system install --yes --json | tee "${TMPDIR}/workshop-${mode}-install.json"
+  jq -e '
+    .blocked == null and ((.unattempted // []) | length == 0) and
+    any(.outcomes[]; .component == "setup" and .stepId == "openclaw-config" and .status == "unchanged")
+  ' "${TMPDIR}/workshop-${mode}-install.json"
+  jq -e --arg mode "$mode" '
+    ((.skills // {}) | has("workshop") | not) and
+    .plugins.entries["skill-workshop"].config.autonomous.mode == $mode
+  ' "$OPENCLAW_CONFIG_PATH"
+done
 
 # should preserve EMORI's clean checkouts
 rm "$GITHUB_WORKSPACE/.agent-system/agent.local.yaml"
