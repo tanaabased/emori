@@ -29,6 +29,7 @@ jobs:
       - name: Set up OpenClaw
         uses: tanaabased/actions/setup-openclaw@v1
         with:
+          package-field: devDependencies.openclaw
           agent-system: github:tanaabased/openclaw-agent-system#main
           profile: ci-emori-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
       - name: Set up Bun
