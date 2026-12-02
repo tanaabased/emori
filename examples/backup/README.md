@@ -44,11 +44,12 @@ manifest=.agent-system/agent.yaml
 cp "$manifest" "$TMPDIR/recovery-agent.yaml"
 trap 'cp "$TMPDIR/recovery-agent.yaml" "$manifest"' EXIT
 cp "$GITHUB_WORKSPACE/examples/backup/storage-agent.yaml" "$manifest"
-openclaw agent-system install --yes --json | jq -e '
-  .agentId == "emori" and .blocked == null and
-  any(.outcomes[]; .component == "agent-storage" and .status == "created") and
-  any(.outcomes[]; .component == "agent-system-storage" and .status == "created")
-'
+report="$TMPDIR/storage-install.json"
+if ! openclaw agent-system install --yes --json > "$report" 2> "$TMPDIR/storage-install.stderr"; then
+  echo "Could not initialize Agent System storage for the backup fixture." >&2
+  jq -c '{blocked: (.blocked | {component, code}), outcomes: [.outcomes[]? | {component, code, status}][:12]}' "$report" >&2 || true
+  exit 1
+fi
 ```
 
 ## Testing
