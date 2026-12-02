@@ -36,6 +36,19 @@ printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
 openclaw agents add EMORI --workspace "$workspace" --non-interactive --json > "$TMPDIR/agent.json"
 jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
+
+# should initialize the backup source without running EMORI's full setup
+set -euo pipefail
+cd "$TMPDIR/emori-workspace"
+manifest=.agent-system/agent.yaml
+cp "$manifest" "$TMPDIR/recovery-agent.yaml"
+trap 'cp "$TMPDIR/recovery-agent.yaml" "$manifest"' EXIT
+cp "$GITHUB_WORKSPACE/examples/backup/storage-agent.yaml" "$manifest"
+openclaw agent-system install --yes --json | jq -e '
+  .agentId == "emori" and .blocked == null and
+  any(.outcomes[]; .component == "agent-storage" and .status == "created") and
+  any(.outcomes[]; .component == "agent-system-storage" and .status == "created")
+'
 ```
 
 ## Testing
@@ -44,6 +57,7 @@ jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
 # should create a backup containing EMORI's private continuity and agent database
 set -euo pipefail
 workspace="$TMPDIR/emori-workspace"
+cmp -s "$GITHUB_WORKSPACE/.agent-system/agent.yaml" "$workspace/.agent-system/agent.yaml"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" seed "$TMPDIR/agent-database-path"
 database="$(cat "$TMPDIR/agent-database-path")"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" verify "$database"
