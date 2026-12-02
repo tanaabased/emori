@@ -116,7 +116,7 @@ During setup, EMORI clones Canon if needed, then installs and enables its
 
 | ID                      | Schedule (Gateway local time) | Purpose                                                                                                                                                    |
 | ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backup-agent`          | Daily, 01:01                  | Creates a workspace and agent-state backup and uploads it to Google Drive. No automatic pruning.                                                           |
+| `backup-agent`          | Daily, 01:01                  | Uploads a nightly backup to private Google Drive. Keeps the new archive plus up to four prior managed nightlies; leaves manual and legacy backups alone.   |
 | `update-agent`          | Daily, 23:30                  | Pulls EMORI’s configured upstream with `--ff-only`, installs locked dependencies, runs Install with `--skip-setup`.                                        |
 | `update-shared-sources` | Daily, 23:00                  | Pulls Canon and Agent System with `--ff-only`, installs dependencies, and syncs Agent System. Restart the Gateway separately to load Agent System changes. |
 
