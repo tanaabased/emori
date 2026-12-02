@@ -2,6 +2,7 @@ name: Example Tests
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example:
-          - workspace
-          - setup
-          - shared
-          - backup
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -43,7 +40,7 @@ jobs:
         shell: bash
         env:
           NO_COLOR: '1'
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.EMORIKEY }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ github.event_name == 'pull_request' && secrets.EMORIKEY || '' }}
           TMPDIR: ${{ github.workspace }}/examples/${{ matrix.example }}/.tmp
         run: |
           mkdir -p "$TMPDIR"

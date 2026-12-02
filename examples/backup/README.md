@@ -14,6 +14,10 @@ backups, remote uploads, or retention. Recovering files does not establish that
 the restored agent can run. [Setup](../setup/README.md) covers fresh installation
 and configuration, not activation after recovery.
 
+Run this recovery drill from the **Example Tests** workflow in GitHub Actions
+using **Run workflow**. Pull requests check the backup policy without running
+this drill; the drill uses synthetic data and does not need live credentials.
+
 ## Setup
 
 ```bash
