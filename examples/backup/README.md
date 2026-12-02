@@ -16,6 +16,9 @@ and configuration, not activation after recovery.
 
 ## Setup
 
+Use a backup-only manifest in the disposable checkout. Keep EMORI’s identity
+and backup policy without loading credentials or enrolling session dispatch.
+
 ```bash
 # should prepare a disposable EMORI checkout with synthetic private continuity
 set -euo pipefail
@@ -35,6 +38,12 @@ printf 'excluded\n' > "$workspace/.scratch/probe"
 printf 'excluded\n' > "$workspace/.temp/probe"
 printf 'excluded\n' > "$workspace/node_modules/probe"
 cd "$workspace"
+bun -e '
+  const source = Bun.YAML.parse(await Bun.file(".agent-system/agent.yaml").text());
+  const { id, name } = source.agent;
+  console.log(JSON.stringify({ "schema-version": source["schema-version"], agent: { id, name }, backup: source.backup }, null, 2));
+' > "$TMPDIR/backup-agent.yaml"
+mv "$TMPDIR/backup-agent.yaml" .agent-system/agent.yaml
 openclaw agent-system install --skip-setup --json > "$TMPDIR/agent.json"
 jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
 ```
@@ -59,6 +68,7 @@ jq -e '
   .status == "created" and .agentId == "emori" and
   .settings.gitIgnore == true and .settings.openclawState == "required" and
   .coverage.openclawState == "captured" and
+  .coverage.agentSystemStorage == "captured" and
   .snapshot.manifest.database.agentId == "emori" and
   (.inventory | map(.path) |
     (index("AGENTS.md") != null) and
