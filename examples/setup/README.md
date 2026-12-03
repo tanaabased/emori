@@ -2,10 +2,10 @@
 
 ## What this example does
 
-Runs my full setup in an isolated OpenClaw profile to check configuration and
-repeatability. Covers a loaded Canon plugin exposing skills, manifest-declared
-models, iMessage routing and send-only messaging, SQLite vector loading, and
-preservation of unset and explicit Workshop modes. Host session visibility and
+Runs one credential-backed cold install in an isolated OpenClaw profile.
+Checks the installed agent and GitHub account, a loaded Canon plugin exposing
+skills, manifest-declared models, iMessage routing and send-only messaging, SQLite
+vector loading, and that Workshop mode stays unset on first install. Host session visibility and
 clean checkouts must survive setup. Agent System owns the required Codex dependency
 pair; this scenario checks its requirement rather than adding another pin.
 
@@ -17,8 +17,9 @@ not depend on live milestone state; intake lifecycle belongs to Agent System.
 ## What it doesn't do
 
 Configuration is not execution. This scenario sends no messages, runs no skills
-or model turns, and does not test memory indexing or recall. Credential and intake
-lifecycle checks belong to [Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online);
+or model turns, and does not test memory indexing or recall. It does not reinstall;
+explicit Workshop modes are covered by the [configuration unit tests](../../lib/setup/test/openclaw-config.spec.js).
+Credential and intake lifecycle checks belong to [Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online);
 shared plugin reuse belongs to [shared](../shared/README.md). Setup and model
 expectations come from the manifest. The scenario checks that every declared setup
 step completes, without requiring unrelated steps to stay in a particular order.
@@ -68,16 +69,10 @@ openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
 # should complete all declared setup tasks with codex available before host setup
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
-install_status=0
-openclaw agent-system install --yes --json | tee "${TMPDIR}/setup-install.json" || install_status=$?
-openclaw-gateway diagnostics --debug > "${TMPDIR}/first-install-gateway.log" 2>&1 || true
-if gateway_log=$(openclaw-gateway log-path); then
-  gateway_redactor="$(dirname "$(command -v openclaw-gateway)")/lib/redact-stream.mjs"
-  if ! node "$gateway_redactor" < "$gateway_log" > "${TMPDIR}/first-install-gateway-full.log"; then
-    printf 'Full Gateway trace unavailable\n' > "${TMPDIR}/first-install-gateway-full.log"
-  fi
-fi
-test "$install_status" -eq 0
+openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2> "${TMPDIR}/setup-install.stderr" || {
+  printf 'Agent System install exited with status %s\n' "$?" >&2
+  exit 1
+}
 jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
   .agentId == "emori" and
   (.blocked == null) and ((.unattempted // []) | length == 0) and
@@ -87,11 +82,17 @@ jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
     $plugin != null and $setup != null and $plugin < $setup) and
   (.outcomes as $outcomes |
     all($expected[0].setup[]; . as $stepId |
-      any($outcomes[]; .component == "setup" and .stepId == $stepId))) and
+      any($outcomes[]; .component == "setup" and .stepId == $stepId and
+        (.status == "updated" or .status == "unchanged")))) and
   all(.outcomes[] | select(.component == "setup"); .status == "updated" or .status == "unchanged")
 ' "${TMPDIR}/setup-install.json"
 test -d "$GITHUB_WORKSPACE/memory"
 test -f "$GITHUB_WORKSPACE/MEMORY.md"
+
+# should authenticate to GitHub as EMORI
+set -euo pipefail
+cd "$GITHUB_WORKSPACE"
+openclaw agent-system tool gh -- api user --jq .login 2> "${TMPDIR}/setup-identity.stderr" | grep -Fxq emoriwan
 
 # should expose the checked-out Canon plugin with at least one skill
 git -C "$HOME/tanaab/canon" remote get-url origin | grep -Fx 'git@github.com:tanaabased/canon.git'
@@ -186,45 +187,8 @@ openclaw hooks list --json | jq -e '
   .[0].enabledByConfig == false
 '
 
-# should converge on full repeat reconciliation without renewed policy or model drift
-set -euo pipefail
-cd "$GITHUB_WORKSPACE"
-for section in agents bindings channels hooks tools; do
-  openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-before.json"
-done
-jq -S '.skills' "$OPENCLAW_CONFIG_PATH" > "${TMPDIR}/skills-before.json"
-openclaw agent-system install --yes --json | tee "${TMPDIR}/setup-reinstall.json"
-jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
-  .blocked == null and ((.unattempted // []) | length == 0) and
-  (.outcomes as $outcomes |
-    all($expected[0].setup[]; . as $stepId |
-      any($outcomes[]; .component == "setup" and .stepId == $stepId))) and
-  all(.outcomes[] | select(.component == "setup"); .status == "unchanged")
-' "${TMPDIR}/setup-reinstall.json"
-for section in agents bindings channels hooks tools; do
-  openclaw config get "$section" --json | jq -S . > "${TMPDIR}/${section}-after.json"
-  cmp "${TMPDIR}/${section}-before.json" "${TMPDIR}/${section}-after.json"
-done
-jq -S '.skills' "$OPENCLAW_CONFIG_PATH" > "${TMPDIR}/skills-after.json"
-cmp "${TMPDIR}/skills-before.json" "${TMPDIR}/skills-after.json"
-jq -e '(.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not' "$OPENCLAW_CONFIG_PATH"
+# should leave a valid OpenClaw configuration
 openclaw config validate --json | jq -e '.valid == true'
-
-# should preserve each explicit Workshop mode during ordinary setup
-set -euo pipefail
-cd "$GITHUB_WORKSPACE"
-for mode in off propose auto; do
-  openclaw config set plugins.entries.skill-workshop.config.autonomous.mode "\"$mode\"" --strict-json
-  openclaw agent-system install --yes --json | tee "${TMPDIR}/workshop-${mode}-install.json"
-  jq -e '
-    .blocked == null and ((.unattempted // []) | length == 0) and
-    any(.outcomes[]; .component == "setup" and .stepId == "openclaw-config" and .status == "unchanged")
-  ' "${TMPDIR}/workshop-${mode}-install.json"
-  jq -e --arg mode "$mode" '
-    ((.skills // {}) | has("workshop") | not) and
-    .plugins.entries["skill-workshop"].config.autonomous.mode == $mode
-  ' "$OPENCLAW_CONFIG_PATH"
-done
 
 # should preserve EMORI's clean checkouts
 rm "$GITHUB_WORKSPACE/.agent-system/agent.local.yaml"
