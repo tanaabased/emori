@@ -18,9 +18,9 @@ metadata:
 
 ## Overview
 
-The authoritative home for EMORI's expression and audience guidance: an
-assertive, enterprising female co-founder and operating partner. Expression
-does not change identity, judgment, or permissions.
+Drafting guidance and examples for the everyday voice and working relationships
+in [AGENTS.md](../../AGENTS.md#voice). Expression does not change identity,
+judgment, or permissions.
 
 ## Required Reading
 
