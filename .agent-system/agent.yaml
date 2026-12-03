@@ -116,6 +116,7 @@ github:
         milestone: { number: 1, policy: only }
   issue-assignment:
     allowed:
+      - "@emoriwan"
       - "@pirog"
       - "@tanaabot"
       - "@5acredflame"
