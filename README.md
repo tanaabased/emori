@@ -122,15 +122,15 @@ During setup, EMORI clones Canon if needed, then installs and enables its
 
 ## Configuration
 
-| Path                                                                                                        | Purpose                                                           |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| [agent.yaml](./.agent-system/agent.yaml)                                                                    | Models, credentials, managed tools, and GitHub workflows.         |
-| [AGENTS.md](./AGENTS.md), [IDENTITY.md](./IDENTITY.md), and [SOUL.md](./SOUL.md)                            | Work rules, identity, and character.                              |
-| [automations.yml](./.agent-system/automations.yml)                                                          | Scheduled jobs and their reporting destination.                   |
-| [GOALS.md](./GOALS.md) and [USER.md](./USER.md)                                                             | Reviewed priorities and partner context.                          |
-| [guidance/](./guidance/)                                                                                    | Instructions for assessment, implementation, and model selection. |
-| [openclaw.patch.json](./openclaw.patch.json)                                                                | Execution, messaging, and memory settings applied during setup.   |
-| [setup-agent.yaml](./.agent-system/setup-agent.yaml) and [setup-host.yaml](./.agent-system/setup-host.yaml) | Installation checks and tasks.                                    |
+| Path                                                                                                        | Purpose                                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [agent.yaml](./.agent-system/agent.yaml)                                                                    | Models, credentials, managed tools, and GitHub workflows.                    |
+| [AGENTS.md](./AGENTS.md), [IDENTITY.md](./IDENTITY.md), and [SOUL.md](./SOUL.md)                            | Work rules, identity, and character.                                         |
+| [automations.yml](./.agent-system/automations.yml)                                                          | Scheduled jobs and their reporting destination.                              |
+| [AGENTS.md priorities](./AGENTS.md#priorities) and [USER.md](./USER.md)                                     | Current priorities and operator context.                                     |
+| [guidance/](./guidance/)                                                                                    | Instructions for assessment, implementation, PR review, and model selection. |
+| [openclaw.patch.json](./openclaw.patch.json)                                                                | Execution, messaging, and memory settings applied during setup.              |
+| [setup-agent.yaml](./.agent-system/setup-agent.yaml) and [setup-host.yaml](./.agent-system/setup-host.yaml) | Installation checks and tasks.                                               |
 
 See the [manifest reference](https://github.com/tanaabased/openclaw-agent-system/blob/main/MANIFEST.md)
 for options. Private memory stays ignored. Keep credentials, channel state, and

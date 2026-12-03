@@ -14,9 +14,10 @@ agent:
 
 setup-host:
   file: ./setup-host.yaml
-
 setup-agent:
   file: ./setup-agent.yaml
+automations:
+  file: ./automations.yml
 
 environment:
   op: jp5zhxuc67n7uk3wfjgn5t4yam
@@ -69,6 +70,8 @@ git:
         emori: ~/tanaab/emori
         openclaw-agent-system: ~/tanaab/openclaw-agent-system
         smutlord: ~/tanaab/smutlord
+        tanaabot: ~/tanaab/tanaabot
+        temenos: ~/tanaab/temenos
   ssh:
     private-keys:
       from-environment: EMORI_SSH_KEY
@@ -114,10 +117,10 @@ github:
   issue-assignment:
     allowed:
       - "@pirog"
-      - "@emoriwan"
       - "@tanaabot"
+      - "@5acredflame"
     reviewers:
-      - "@pirog"
+      - "@5acredflame"
       - "@smutlord"
     assessment:
       guidance:
@@ -127,6 +130,14 @@ github:
         file: guidance/implementation.md
     feedback:
       skill: emori-reply
+  review-request:
+    allowed:
+      - "@pirog"
+      - "@smutlord"
+      - "@5acredflame"
+    review:
+      guidance:
+        file: guidance/review.md
   policy:
     releases: allow
 
@@ -138,6 +149,3 @@ backup:
     - "{MEMORY,DREAMS,BOOTSTRAP}.md"
     - memory/**
     - .private/**
-
-automations:
-  file: ./automations.yml
