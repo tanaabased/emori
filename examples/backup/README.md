@@ -14,6 +14,10 @@ backups, remote uploads, or retention. Recovering files does not establish that
 the restored agent can run. [Setup](../setup/README.md) covers fresh installation
 and configuration, not activation after recovery.
 
+Run this recovery drill from the **Example Tests** workflow in GitHub Actions
+using **Run workflow**. Pull requests check the backup policy without running
+this drill; the drill uses synthetic data and does not need live credentials.
+
 ## Setup
 
 Use a backup-only manifest in the disposable checkout. Keep EMORI’s identity
@@ -46,6 +50,20 @@ bun -e '
 mv "$TMPDIR/backup-agent.yaml" .agent-system/agent.yaml
 openclaw agent-system install --skip-setup --json > "$TMPDIR/agent.json"
 jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
+
+# should initialize the backup source without running EMORI's full setup
+set -euo pipefail
+cd "$TMPDIR/emori-workspace"
+manifest=.agent-system/agent.yaml
+cp "$manifest" "$TMPDIR/recovery-agent.yaml"
+trap 'cp "$TMPDIR/recovery-agent.yaml" "$manifest"' EXIT
+cp "$GITHUB_WORKSPACE/examples/backup/storage-agent.yaml" "$manifest"
+report="$TMPDIR/storage-install.json"
+if ! openclaw agent-system install --yes --json > "$report" 2> "$TMPDIR/storage-install.stderr"; then
+  echo "Could not initialize Agent System storage for the backup fixture." >&2
+  jq -c '{blocked: (.blocked | {component, code}), outcomes: [.outcomes[]? | {component, code, status}][:12]}' "$report" >&2 || true
+  exit 1
+fi
 ```
 
 ## Testing
@@ -54,6 +72,7 @@ jq -e '.agentId == "emori"' "$TMPDIR/agent.json" >/dev/null
 # should create a backup containing EMORI's private continuity and agent database
 set -euo pipefail
 workspace="$TMPDIR/emori-workspace"
+cmp -s "$GITHUB_WORKSPACE/.agent-system/agent.yaml" "$workspace/.agent-system/agent.yaml"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" seed "$TMPDIR/agent-database-path"
 database="$(cat "$TMPDIR/agent-database-path")"
 node "$GITHUB_WORKSPACE/examples/backup/agent-state-fixture.mjs" verify "$database"

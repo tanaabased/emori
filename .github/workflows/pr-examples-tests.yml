@@ -2,6 +2,7 @@ name: Example Tests
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example:
-          - workspace
-          - setup
-          - shared
-          - backup
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -43,14 +40,14 @@ jobs:
         shell: bash
         env:
           NO_COLOR: '1'
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.EMORIKEY }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ github.event_name == 'pull_request' && secrets.EMORIKEY || '' }}
           TMPDIR: ${{ github.workspace }}/examples/${{ matrix.example }}/.tmp
         run: |
           mkdir -p "$TMPDIR"
           # Preserve the action-installed OpenClaw's position on PATH.
           leia "examples/${{ matrix.example }}/README.md" --retry 0
       - name: RUNNING A LEVEL THREE DIAGNOSTICS
-        if: failure()
+        if: ${{ failure() && matrix.example != 'setup' }}
         shell: bash
         run: |
           if [[ -d "${OPENCLAW_WORKSPACE:-}" ]]; then
@@ -59,35 +56,31 @@ jobs:
             echo "No OpenClaw workspace was created; see the scenario failure output above."
           fi
       - name: Report install and Gateway diagnostics
-        if: ${{ always() && matrix.example == 'setup' }}
+        if: ${{ failure() && matrix.example == 'setup' }}
         continue-on-error: true
         shell: bash
         env:
-          TMPDIR: ${{ github.workspace }}/examples/${{ matrix.example }}/.tmp
-          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.EMORIKEY }}
+          TMPDIR: ${{ github.workspace }}/examples/setup/.tmp
         run: |
-          for report in "$TMPDIR"/*install.json; do
-            test -f "$report" || continue
-            printf '\n::group::%s\n' "$(basename "$report")"
+          report="$TMPDIR/setup-install.json"
+          if [[ -s "$report" ]]; then
             jq '{
-              outcomes: [.outcomes[]? | {component, stepId, status, code}],
-              warnings: [.warnings[]? | {component, code}],
+              outcomes: [.outcomes[]? | {component, stepId, status, code}][:30],
+              warnings: [.warnings[]? | {component, code}][:10],
               blocked: (.blocked | if . == null then null else {component, code} end),
-              unattempted: [.unattempted[]? | {component, stepId, code}],
-              diagnostic
-            }' "$report" || printf 'Unable to parse %s\n' "$report" >&2
-            printf '::endgroup::\n'
-          done
-          if test -f "$TMPDIR/first-install-gateway.log"; then
-            printf '\n::group::Gateway immediately after first install\n'
-            cat "$TMPDIR/first-install-gateway.log"
-            printf '::endgroup::\n'
+              unattempted: [.unattempted[]? | {component, stepId, code}][:30]
+            }' "$report" > "$TMPDIR/setup-diagnostic.json" &&
+              head -c 8192 "$TMPDIR/setup-diagnostic.json" || echo 'Install report could not be parsed.'
+          else
+            echo 'No install report was produced.'
           fi
-          if test -f "$TMPDIR/first-install-gateway-full.log"; then
-            printf '\n::group::Full Gateway trace after first install\n'
-            cat "$TMPDIR/first-install-gateway-full.log"
-            printf '::endgroup::\n'
+          gateway_redactor="$(dirname "$(command -v openclaw-gateway)")/lib/redact-stream.mjs"
+          if gateway_log=$(openclaw-gateway log-path 2>/dev/null) && [[ -f "$gateway_log" ]]; then
+            if tail -n 30 "$gateway_log" | node "$gateway_redactor" > "$TMPDIR/setup-gateway-redacted.log" 2>/dev/null; then
+              tail -c 8192 "$TMPDIR/setup-gateway-redacted.log"
+            else
+              echo 'Redacted Gateway log unavailable.'
+            fi
+          else
+            echo 'Gateway log unavailable.'
           fi
-          printf '\n::group::Gateway after scenario\n'
-          openclaw-gateway diagnostics --debug
-          printf '::endgroup::\n'
