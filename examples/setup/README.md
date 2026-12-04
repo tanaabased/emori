@@ -19,10 +19,13 @@ not depend on live milestone state; intake lifecycle belongs to Agent System.
 Configuration is not execution. This scenario sends no messages, runs no skills
 or model turns, and does not test memory indexing or recall. It does not reinstall;
 explicit Workshop modes are covered by the [configuration unit tests](../../lib/setup/test/openclaw-config.spec.js).
-Credential and intake lifecycle checks belong to [Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online);
-shared plugin reuse belongs to [shared](../shared/README.md). Setup and model
-expectations come from the manifest. The scenario checks that every declared setup
-step completes, without requiring unrelated steps to stay in a particular order.
+[Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online)
+owns credential and intake lifecycle checks. Its
+[prerequisite tests](https://github.com/tanaabased/openclaw-agent-system/blob/main/test/codex-plugin-lifecycle.spec.ts)
+cover shared plugin ordering and reuse. This example verifies the dependency pair
+actually installed on EMORI's runner. Setup and model expectations come from the
+manifest. The scenario checks that every declared setup step completes, without
+requiring unrelated steps to stay in a particular order.
 
 ## Setup
 
@@ -66,7 +69,7 @@ openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
 ## Testing
 
 ```bash
-# should complete all declared setup tasks with codex available before host setup
+# should complete all declared EMORI setup tasks
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
 openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2> "${TMPDIR}/setup-install.stderr" || {
@@ -76,10 +79,6 @@ openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2> "
 jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
   .agentId == "emori" and
   (.blocked == null) and ((.unattempted // []) | length == 0) and
-  (.outcomes as $outcomes |
-    ([$outcomes | to_entries[] | select(.value.component == "codex-plugin" and .value.code == "codex-plugin-installed" and .value.status == "created") | .key] | first) as $plugin |
-    ([$outcomes | to_entries[] | select(.value.component == "setup") | .key] | first) as $setup |
-    $plugin != null and $setup != null and $plugin < $setup) and
   (.outcomes as $outcomes |
     all($expected[0].setup[]; . as $stepId |
       any($outcomes[]; .component == "setup" and .stepId == $stepId and
