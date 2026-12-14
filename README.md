@@ -28,8 +28,8 @@ identity, tool credentials, and GitHub work intake.
 ## Prerequisites
 
 1. Provision the Mac with [Agentbox](https://github.com/tanaabased/agentbox#quickstart).
-   Use OpenClaw from [`devDependencies.openclaw`](./package.json) and the runtimes
-   in [`.bun-version`](./.bun-version) and [`.node-version`](./.node-version).
+   Use OpenClaw from [`devDependencies.openclaw`](./package.json), Node.js from
+   [`.node-version`](./.node-version), and Bun 1.4.0 or newer.
 2. Install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
    on the OpenClaw host.
 3. Configure the [manifest's environment sources](./.agent-system/agent.yaml)
@@ -138,8 +138,8 @@ transcripts outside this repository.
 
 ## Development
 
-Use the pinned runtimes in [`.bun-version`](./.bun-version) and
-[`.node-version`](./.node-version). Run these checks before proposing a change;
+CI pins Bun in [`.bun-version`](./.bun-version) for reproducibility.
+Run these checks before proposing a change;
 they validate the repository without installing or reconfiguring a live agent.
 
 ```sh
