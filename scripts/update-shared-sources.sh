@@ -24,7 +24,14 @@ update_source() {
     fi
     if bun install --frozen-lockfile >&2; then
       detail='Dependencies installed.'
-      if [ "$name" = 'Agent System' ]; then
+      if [ "$name" = 'Canon' ]; then
+        if bun run build:plugin >&2; then
+          detail="$detail Plugin built."
+        else
+          rc=$?
+          detail="$detail Plugin build failed (exit $rc)."
+        fi
+      elif [ "$name" = 'Agent System' ]; then
         if bun run sync >&2; then
           detail="$detail Build/sync completed."
         else
