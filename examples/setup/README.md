@@ -96,7 +96,8 @@ openclaw agent-system tool gh -- api user --jq .login 2> "${TMPDIR}/setup-identi
 
 # should expose the checked-out Canon plugin with at least one skill
 git -C "$HOME/tanaab/canon" remote get-url origin | grep -Fx 'git@github.com:tanaabased/canon.git'
-openclaw plugins inspect tanaab --json | jq -e '
+openclaw plugins inspect tanaab --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
+  .plugin.rootDir == $dist and .install.sourcePath == $dist and
   .plugin.enabled == true and
   .plugin.status == "loaded" and
   (.install.acceptedSurface.skills | length > 0)

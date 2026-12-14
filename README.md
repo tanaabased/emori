@@ -109,16 +109,16 @@ the issue or PR.
 | [`emori-skill-author`](./skills/skill-author/SKILL.md)     | Creates and validates local skills.                 |
 | [`emori-voice`](./skills/voice/SKILL.md)                   | Guides my co-founder voice for different audiences. |
 
-During setup, EMORI clones Canon if needed, then installs and enables its
-`tanaab` OpenClaw plugin. See the [Canon skill catalog](https://github.com/tanaabased/canon#skills).
+During setup, EMORI clones Canon if needed, installs its locked dependencies,
+builds the plugin, and links `tanaab` from `~/tanaab/canon/dist` in OpenClaw. See the [Canon skill catalog](https://github.com/tanaabased/canon#skills).
 
 ## Automations
 
-| ID                      | Schedule (Gateway local time) | Purpose                                                                                                                                                    |
-| ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backup-agent`          | Daily, 01:01                  | Uploads a nightly backup to private Google Drive. Keeps the new archive plus up to four prior managed nightlies; leaves manual and legacy backups alone.   |
-| `update-agent`          | Daily, 23:30                  | Pulls EMORI’s configured upstream with `--ff-only`, installs locked dependencies, runs Install with `--skip-setup`.                                        |
-| `update-shared-sources` | Daily, 23:00                  | Pulls Canon and Agent System with `--ff-only`, installs dependencies, and syncs Agent System. Restart the Gateway separately to load Agent System changes. |
+| ID                      | Schedule (Gateway local time) | Purpose                                                                                                                                                                    |
+| ----------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backup-agent`          | Daily, 01:01                  | Uploads a nightly backup to private Google Drive. Keeps the new archive plus up to four prior managed nightlies; leaves manual and legacy backups alone.                   |
+| `update-agent`          | Daily, 23:30                  | Pulls EMORI’s configured upstream with `--ff-only`, installs locked dependencies, runs Install with `--skip-setup`.                                                        |
+| `update-shared-sources` | Daily, 23:00                  | Pulls Canon and Agent System with `--ff-only`, installs dependencies, rebuilds Canon, and syncs Agent System. Restart the Gateway separately to load Agent System changes. |
 
 ## Configuration
 
