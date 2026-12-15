@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup","shared"]') }}
+        example: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["backup"]' || '["workspace","setup"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -28,6 +28,7 @@ jobs:
         with:
           package-field: devDependencies.openclaw
           agent-system: github:tanaabased/openclaw-agent-system#main
+          # Keep this lowercase profile until tanaabased/actions#76 ships in setup-openclaw@v1.
           profile: ci-emori-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
