@@ -28,8 +28,8 @@ identity, tool credentials, and GitHub work intake.
 ## Prerequisites
 
 1. Provision the Mac with [Agentbox](https://github.com/tanaabased/agentbox#quickstart).
-   Use OpenClaw from [`devDependencies.openclaw`](./package.json) and the runtimes
-   in [`.bun-version`](./.bun-version) and [`.node-version`](./.node-version).
+   Use OpenClaw from [`devDependencies.openclaw`](./package.json), Node.js from
+   [`.node-version`](./.node-version), and Bun 1.4.0 or newer.
 2. Install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
    on the OpenClaw host.
 3. Configure the [manifest's environment sources](./.agent-system/agent.yaml)
@@ -109,16 +109,16 @@ the issue or PR.
 | [`emori-skill-author`](./skills/skill-author/SKILL.md)     | Creates and validates local skills.                 |
 | [`emori-voice`](./skills/voice/SKILL.md)                   | Guides my co-founder voice for different audiences. |
 
-During setup, EMORI clones Canon if needed, then installs and enables its
-`tanaab` OpenClaw plugin. See the [Canon skill catalog](https://github.com/tanaabased/canon#skills).
+During setup, EMORI clones Canon if needed, installs its locked dependencies,
+builds the plugin, and links `tanaab` from `~/tanaab/canon/dist` in OpenClaw. See the [Canon skill catalog](https://github.com/tanaabased/canon#skills).
 
 ## Automations
 
-| ID                      | Schedule (Gateway local time) | Purpose                                                                                                                                                    |
-| ----------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backup-agent`          | Daily, 01:01                  | Uploads a nightly backup to private Google Drive. Keeps the new archive plus up to four prior managed nightlies; leaves manual and legacy backups alone.   |
-| `update-agent`          | Daily, 23:30                  | Pulls EMORI’s configured upstream with `--ff-only`, installs locked dependencies, runs Install with `--skip-setup`.                                        |
-| `update-shared-sources` | Daily, 23:00                  | Pulls Canon and Agent System with `--ff-only`, installs dependencies, and syncs Agent System. Restart the Gateway separately to load Agent System changes. |
+| ID                      | Schedule (Gateway local time) | Purpose                                                                                                                                                                    |
+| ----------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backup-agent`          | Daily, 01:01                  | Uploads a nightly backup to private Google Drive. Keeps the new archive plus up to four prior managed nightlies; leaves manual and legacy backups alone.                   |
+| `update-agent`          | Daily, 23:30                  | Pulls EMORI’s configured upstream with `--ff-only`, installs locked dependencies, runs Install with `--skip-setup`.                                                        |
+| `update-shared-sources` | Daily, 23:00                  | Pulls Canon and Agent System with `--ff-only`, installs dependencies, rebuilds Canon, and syncs Agent System. Restart the Gateway separately to load Agent System changes. |
 
 ## Configuration
 
@@ -138,8 +138,8 @@ transcripts outside this repository.
 
 ## Development
 
-Use the pinned runtimes in [`.bun-version`](./.bun-version) and
-[`.node-version`](./.node-version). Run these checks before proposing a change;
+CI pins Bun in [`.bun-version`](./.bun-version) for reproducibility.
+Run these checks before proposing a change;
 they validate the repository without installing or reconfiguring a live agent.
 
 ```sh

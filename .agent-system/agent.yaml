@@ -35,16 +35,16 @@ environment:
 
 models:
   default:
-    model: openai/gpt-6.2-sol
+    model: openai/gpt-6.3-astra
     effort: high
   low:
     model: openai/gpt-6.2-sol
     effort: medium
   medium:
-    model: openai/gpt-6.2-sol
-    effort: high
+    model: openai/gpt-6.3-astra
+    effort: medium
   high:
-    model: openai/gpt-6.2-astra
+    model: openai/gpt-6.3-astra
     effort: high
   routing:
     guidance:
