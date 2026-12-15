@@ -42,8 +42,14 @@ EMORI's additional [Brewfile dependencies](./Brewfile).
 
 ## Quickstart
 
-Run as the OpenClaw runtime user with EMORI's 1Password service account token
-ready. Keep Agent System commands in this checkout.
+Run these commands as the OpenClaw runtime user. Keep Agent System commands in
+this checkout.
+
+### Install and verify registration
+
+You can run Install with the Gateway stopped. The 1Password service account token
+lets Agent System read deployment secrets; it does not sign EMORI in to a model
+provider.
 
 ```sh
 mkdir -p ~/tanaab
@@ -57,15 +63,44 @@ git remote set-url origin git@github.com:tanaabased/emori.git
 openclaw agent-system credentials set op
 openclaw agent-system validate
 openclaw agent-system install --yes
+```
 
-# Authorize EMORI's OpenAI account; adapt for another provider/profile.
+Install registers `emori` on a fresh host. Run `openclaw agents list` and confirm
+`emori` is registered to this checkout before running the account commands below.
+If the entry is missing, check the Install result before continuing.
+
+### Sign in with the Gateway stopped
+
+If the local Gateway is running, stop it through the service that manages it and
+wait for it to exit. Keep it stopped for both the named-profile login and the
+profile ordering. The login saves an OpenAI profile for `emori`; ordering tells
+OpenClaw to prefer that profile for this agent. Adapt the example if you use
+another provider or profile.
+
+```sh
 openclaw models auth login --provider openai --device-code --agent emori --profile-id openai:emori
 openclaw models auth order set --provider openai --agent emori openai:emori
+```
 
-# Inspect readiness and confirm the GitHub identity is emoriwan.
+### Start the Gateway and verify a reply
+
+Start the Gateway through its service manager. If Install reported
+`automation-sync-deferred`, reconcile the saved schedules now with
+`openclaw agent-system automations sync` instead of repeating setup. Keep the
+Gateway running for scheduler reconciliation. For managed jobs, change the model
+in the Agent System declarations and sync rather than editing the saved job directly.
+
+```sh
 openclaw agent-system doctor
+openclaw agent-system automations list
+
+# Confirm the GitHub identity is emoriwan.
 openclaw agent-system tool gh -- api user --jq .login
 ```
+
+Doctor checks readiness, and the automation list shows saved schedules. Neither
+proves a model turn succeeded. In the OpenClaw Control UI, open a new chat with
+EMORI, send a short prompt, and confirm she replies.
 
 For later configuration changes and readiness checks, see the
 [command cheat sheet](./ADVANCED.md#command-cheat-sheet).
