@@ -29,7 +29,7 @@ describe('shared memory setup entry point', function () {
           join(home, 'openclaw'),
           `#!/bin/sh
 if [ "$1 $2" = "config patch" ]; then echo "$*" >> "$HOME/patches"; fi
-exec node node_modules/openclaw/openclaw.mjs "$@"
+exec "$NODE_BIN" node_modules/openclaw/openclaw.mjs "$@" 2>> "$HOME/cli-errors"
 `,
           { mode: 0o755 },
         );
@@ -40,6 +40,7 @@ exec node node_modules/openclaw/openclaw.mjs "$@"
             {
               encoding: 'utf8',
               env: {
+                NODE_BIN: process.execPath,
                 HOME: home,
                 OPENCLAW_STATE_DIR: home,
                 OPENCLAW_CONFIG_PATH: file,
@@ -47,7 +48,11 @@ exec node node_modules/openclaw/openclaw.mjs "$@"
               },
             },
           );
-          assert.equal(result.status, expected, result.stderr);
+          assert.equal(
+            result.status,
+            expected,
+            result.stderr + readFileSync(join(home, 'cli-errors'), 'utf8'),
+          );
         }
         task('check', 1);
         task('apply');

@@ -27,10 +27,11 @@
     "leia": "bun ./node_modules/.bin/leia",
     "lint": "bun run lint:eslint && bun run lint:examples && bun run lint:skills && bun run format:check",
     "lint:eslint": "bun run --bun eslint .",
-    "test": "bun run test:unit",
-    "test:unit": "bun --bun mocha \"{setup,backup,skills}/**/*.spec.js\" --exclude \"**/{.tmp,.temp,.scratch}/**\"",
+    "test": "bun run test:unit && bun run test:component",
+    "test:unit": "bun --bun mocha \"{setup,backup,skills}/**/*.spec.js\" --exclude \"**/{.tmp,.temp,.scratch}/**\" --exclude \"**/*.component.spec.js\"",
     "lint:examples": "bun scripts/validate-examples-task.js",
     "validate": "bun run lint && bun run test",
-    "lint:skills": "bun scripts/validate-skills-task.js"
+    "lint:skills": "bun scripts/validate-skills-task.js",
+    "test:component": "node node_modules/mocha/bin/mocha.js \"{setup,backup,skills}/**/*.component.spec.js\" --exclude \"**/{.tmp,.temp,.scratch}/**\""
   }
 }
