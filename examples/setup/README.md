@@ -102,10 +102,9 @@ openclaw plugins inspect tanaab --json | jq -e --arg dist "$HOME/tanaab/canon/di
   (.install.acceptedSurface.skills | length > 0)
 '
 
-# should resolve the Codex dependency pair owned by Agent System
-openclaw plugins inspect agent-system --json > "${TMPDIR}/agent-system.json"
+# should match the Codex plugin to the host and the CLI to the plugin
 openclaw plugins inspect codex --json > "${TMPDIR}/codex.json"
-node "$GITHUB_WORKSPACE/examples/setup/codex-dependencies.mjs" "${TMPDIR}/agent-system.json" "${TMPDIR}/codex.json"
+node "$GITHUB_WORKSPACE/examples/setup/codex-dependencies.mjs" "$(openclaw --version)" "${TMPDIR}/codex.json"
 
 # should select and bind the manifest-declared models and effort
 openclaw config get agents.entries.emori --json | jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
