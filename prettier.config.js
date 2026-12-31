@@ -1,16 +1,9 @@
+import canon from '@tanaab/canon/lint/prettier';
+
 export default {
-  printWidth: 100,
-  semi: true,
-  singleQuote: true,
-  trailingComma: 'all',
-  arrowParens: 'always',
-  bracketSpacing: true,
-  proseWrap: 'preserve',
-  endOfLine: 'lf',
+  ...canon,
   overrides: [
-    {
-      files: '.agent-system/agent.yaml',
-      options: { singleQuote: false },
-    },
+    ...(canon.overrides ?? []),
+    { files: '.agent-system/agent.yaml', options: { singleQuote: false } },
   ],
 };

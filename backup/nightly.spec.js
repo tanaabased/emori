@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const script = resolve('scripts/backup-agent.sh');
-const fixture = resolve('lib/backup/test/managed-command.fixture.js');
+const fixture = resolve('backup/managed-command.fixture.js');
 const reserved =
   'emori-nightly-2026-01-01T04-00-00-000Z-12345678-1234-4234-8234-123456789abc.tar.gz';
 const newArchive = 'emori-2026-11-13T04-00-00-000Z-12345678-1234-4234-8234-123456789abc.tar.gz';

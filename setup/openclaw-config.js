@@ -7,7 +7,7 @@ import { parseJson, run } from './command.js';
 import { readConfigValue } from './config.js';
 
 const agentId = 'emori';
-const configFragmentPath = new URL('../../openclaw.patch.json', import.meta.url);
+const configFragmentPath = new URL('../openclaw.patch.json', import.meta.url);
 const configSections = ['agents', 'bindings', 'channels', 'hooks', 'skills', 'tools'];
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

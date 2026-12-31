@@ -5,9 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const task = fileURLToPath(
-  new URL('../../../scripts/setup-imessage-plugin-task.js', import.meta.url),
-);
+const task = fileURLToPath(new URL('../scripts/setup-imessage-plugin-task.js', import.meta.url));
 const missing = {
   ok: false,
   error: {
@@ -16,7 +14,7 @@ const missing = {
   },
 };
 
-describe('lib/setup/plugin', () => {
+describe('setup/plugin', () => {
   let directory;
 
   beforeEach(() => {

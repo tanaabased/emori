@@ -8,11 +8,11 @@ import {
   buildOpenClawConfigPatch,
   loadOpenClawConfigFragment,
   sqliteVectorExtensionPath,
-} from '../openclaw-config.js';
+} from './openclaw-config.js';
 
 const describePlatform = process.platform === 'darwin' ? describe : describe.skip;
 
-describePlatform('lib/setup/openclaw-config check component', () => {
+describePlatform('setup/openclaw-config check component', () => {
   let directory;
   let config;
   let vectorExtensionPath;

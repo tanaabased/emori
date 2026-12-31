@@ -10,7 +10,7 @@
 /agent.local.yaml
 /.agent-system/agent.local.yaml
 /.private/
-/.scratch/
+.scratch/
 /.worktrees/
 /.agent-system/backups/
 /.agent-system/repositories/

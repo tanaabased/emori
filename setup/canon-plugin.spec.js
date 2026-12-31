@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { checkCanonPlugin, reconcileCanonPlugin } from '../canon-plugin.js';
+import { checkCanonPlugin, reconcileCanonPlugin } from './canon-plugin.js';
 
 const canon = '/home/example/tanaab/canon';
 const dist = `${canon}/dist`;
@@ -40,7 +40,7 @@ function fixture(paths) {
   return { state, ops };
 }
 
-describe('lib/setup/canon-plugin', () => {
+describe('setup/canon-plugin', () => {
   it('should accept the loaded distribution without installation metadata', () => {
     const plugin = { id: 'tanaab', rootDir: dist, status: 'loaded', enabled: true };
     assert.equal(checkCanonPlugin({ plugin }, canon), true);

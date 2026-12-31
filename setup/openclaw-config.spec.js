@@ -7,7 +7,7 @@ import {
   nextImessageBindings,
   sqliteVectorExtensionPath,
   withoutCanonSkillDir,
-} from '../openclaw-config.js';
+} from './openclaw-config.js';
 
 const home = '/Users/emori';
 const canonPath = `${home}/tanaab/canon`;
@@ -21,7 +21,7 @@ function buildPatch(current = {}) {
   });
 }
 
-describe('lib/setup/openclaw-config', () => {
+describe('setup/openclaw-config', () => {
   it('should derive the installed platform-specific vector extension path', () => {
     assert.equal(
       sqliteVectorExtensionPath('/opt/homebrew/lib/node_modules\n', 'darwin', 'arm64'),

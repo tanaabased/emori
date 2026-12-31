@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-import { run } from '../command.js';
+import { run } from './command.js';
 
-describe('lib/setup/command', () => {
+describe('setup/command', () => {
   for (const [code, message] of [
     ['ENOENT', 'tool is unavailable.'],
     ['ENOBUFS', 'tool exceeded its output buffer limit (ENOBUFS).'],

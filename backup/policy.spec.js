@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const manifest = globalThis.Bun.YAML.parse(
-  readFileSync(new URL('../../../.agent-system/agent.yaml', import.meta.url), 'utf8'),
+  readFileSync(new URL('../.agent-system/agent.yaml', import.meta.url), 'utf8'),
 );
 const { backup } = manifest;
 

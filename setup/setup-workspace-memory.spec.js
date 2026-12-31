@@ -12,12 +12,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { applyWorkspaceMemory, checkWorkspaceMemory } from '../workspace-memory.js';
+import { applyWorkspaceMemory, checkWorkspaceMemory } from './workspace-memory.js';
 
-const repository = fileURLToPath(new URL('../../../', import.meta.url));
+const repository = fileURLToPath(new URL('../', import.meta.url));
 const seed = '# Memory\n\nPrivate, curated notes for this agent.\n';
 
-describe('lib/setup/workspace-memory', () => {
+describe('setup/workspace-memory', () => {
   let directory;
 
   beforeEach(() => {
