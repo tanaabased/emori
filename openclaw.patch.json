@@ -17,6 +17,7 @@
         },
         "memory": {
           "search": {
+            "enabled": true,
             "rememberAcrossConversations": true,
             "sources": ["memory", "sessions"],
             "experimental": {

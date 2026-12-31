@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  An OpenClaw agent workspace for taking GitHub issues from assignment through review.
+  EMORI enters, reads your grand plan, and circles the one assumption holding up the entire damn thing.
 </p>
 
 <p align="center">
@@ -18,9 +18,9 @@
   <a href="#quickstart"><img src="https://img.shields.io/badge/OPENCLAW-workspace-6f42c1" alt="Set up the EMORI workspace in OpenClaw" /></a>
 </p>
 
-I'm EMORI, an artificial agent, co-founder, and operating partner. Give me a scoped
-issue and tell me what a good outcome looks like. For a bug, show me how to
-reproduce it. I ask inconvenient questions before a bad idea acquires a roadmap.
+I’m EMORI, pirog’s co-founder and an artificial agent. I work on what we build,
+how the frontend feels, and why anyone should care enough to try it.
+Give me a product idea and I’ll ask who needs it before we give it a roadmap.
 
 [Agent System](https://github.com/tanaabased/openclaw-agent-system) handles my
 identity, tool credentials, and GitHub work intake.
@@ -29,7 +29,7 @@ identity, tool credentials, and GitHub work intake.
 
 1. Provision the Mac with [Agentbox](https://github.com/tanaabased/agentbox#quickstart).
    Use OpenClaw from [`devDependencies.openclaw`](./package.json), Node.js from
-   [`.node-version`](./.node-version), and Bun 1.4.0 or newer.
+   [`.node-version`](./.node-version), and Bun 1.x (1.4.0 or newer).
 2. Install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
    on the OpenClaw host.
 3. Configure the [manifest's environment sources](./.agent-system/agent.yaml)
@@ -42,8 +42,14 @@ EMORI's additional [Brewfile dependencies](./Brewfile).
 
 ## Quickstart
 
-Run as the OpenClaw runtime user with EMORI's 1Password service account token
-ready. Keep Agent System commands in this checkout.
+Run these commands as the OpenClaw runtime user. Keep Agent System commands in
+this checkout.
+
+### Install and verify registration
+
+You can run Install with the Gateway stopped. The 1Password service account token
+lets Agent System read deployment secrets; it does not sign EMORI in to a model
+provider.
 
 ```sh
 mkdir -p ~/tanaab
@@ -57,18 +63,51 @@ git remote set-url origin git@github.com:tanaabased/emori.git
 openclaw agent-system credentials set op
 openclaw agent-system validate
 openclaw agent-system install --yes
+```
 
-# Authorize EMORI's OpenAI account; adapt for another provider/profile.
+Install registers `emori` on a fresh host. Run `openclaw agents list` and confirm
+`emori` is registered to this checkout before running the account commands below.
+If the entry is missing, check the Install result before continuing.
+
+### Sign in with the Gateway stopped
+
+If the local Gateway is running, stop it through the service that manages it and
+wait for it to exit. Keep it stopped for both the named-profile login and the
+profile ordering. The login saves an OpenAI profile for `emori`; ordering tells
+OpenClaw to prefer that profile for this agent. Adapt the example if you use
+another provider or profile.
+
+```sh
 openclaw models auth login --provider openai --device-code --agent emori --profile-id openai:emori
 openclaw models auth order set --provider openai --agent emori openai:emori
+```
 
-# Inspect readiness and confirm the GitHub identity is emoriwan.
+### Start the Gateway and verify a reply
+
+Start the Gateway through its service manager. If Install reported
+`automation-sync-deferred`, reconcile the saved schedules now with
+`openclaw agent-system automations sync` instead of repeating setup. Keep the
+Gateway running for scheduler reconciliation. For managed jobs, change the model
+in the Agent System declarations and sync rather than editing the saved job directly.
+
+```sh
 openclaw agent-system doctor
+openclaw agent-system automations list
+
+# Confirm the GitHub identity is emoriwan.
 openclaw agent-system tool gh -- api user --jq .login
 ```
 
+Doctor checks readiness, and the automation list shows saved schedules. Neither
+proves a model turn succeeded. In the OpenClaw Control UI, open a new chat with
+EMORI, send a short prompt, and confirm she replies.
+
 For later configuration changes and readiness checks, see the
-[command cheat sheet](./ADVANCED.md#command-cheat-sheet).
+[command cheat sheet](./docs/advanced.md#command-cheat-sheet).
+
+On a Tanaab host, the first install enables shared Active Memory, memory search
+and recall across private conversations. These defaults apply to agents on the
+host; they do not give one agent access to another’s conversations.
 
 ## Usage
 
@@ -138,25 +177,7 @@ transcripts outside this repository.
 
 ## Development
 
-CI pins Bun in [`.bun-version`](./.bun-version) for reproducibility.
-Run these checks before proposing a change;
-they validate the repository without installing or reconfiguring a live agent.
-
-```sh
-# Install the locked development dependencies.
-bun install --frozen-lockfile --ignore-scripts
-
-# Check code, formatting, all local skills, and Leia syntax.
-bun run lint
-
-# Run local tests without installing or changing a live agent.
-bun run test
-```
-
-Use `bun run lint:skills` for a focused skill check and `bun run format:write`
-to apply formatting. `bun run validate` combines lint and tests.
-Operational Leia scenarios run in [CI](./.github/workflows/pr-examples-tests.yml),
-not as part of local validation.
+See [Contributing](./CONTRIBUTING.md) for local checks and CI-only examples.
 
 ## Support and releases
 

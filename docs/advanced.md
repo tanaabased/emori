@@ -1,7 +1,7 @@
 # Advanced operations
 
 Use these commands to inspect or reconcile the installed workspace. Start with
-the [README quickstart](./README.md#quickstart) for initial setup.
+the [README quickstart](../README.md#quickstart) for initial setup.
 
 ## Command cheat sheet
 
