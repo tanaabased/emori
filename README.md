@@ -51,6 +51,10 @@ You can run Install with the Gateway stopped. The 1Password service account toke
 lets Agent System read deployment secrets; it does not sign EMORI in to a model
 provider.
 
+Full setup enables Active Memory, memory search and recall across private
+conversations for the whole host, even if previously disabled. Other agents
+keep their explicit search settings. Nightly updates skip setup.
+
 ```sh
 mkdir -p ~/tanaab
 git clone https://github.com/tanaabased/emori.git ~/tanaab/emori
@@ -65,8 +69,10 @@ openclaw agent-system validate
 openclaw agent-system install --yes
 ```
 
-Install registers `emori` on a fresh host. Run `openclaw agents list` and confirm
-`emori` is registered to this checkout before running the account commands below.
+With the Gateway stopped, Install can report `partial` (exit code 2) for
+deferred work. Finish that work after starting the Gateway below.
+Run `openclaw agents list` and confirm `emori` is registered to this checkout
+before running the account commands below.
 If the entry is missing, check the Install result before continuing.
 
 ### Sign in with the Gateway stopped
@@ -84,11 +90,12 @@ openclaw models auth order set --provider openai --agent emori openai:emori
 
 ### Start the Gateway and verify a reply
 
-Start the Gateway through its service manager. If Install reported
-`automation-sync-deferred`, reconcile the saved schedules now with
-`openclaw agent-system automations sync` instead of repeating setup. Keep the
-Gateway running for scheduler reconciliation. For managed jobs, change the model
-in the Agent System declarations and sync rather than editing the saved job directly.
+Start the Gateway through its service manager and keep it running.
+If Install deferred session dispatch enrollment, rerun
+`openclaw agent-system install --yes` to finish enrollment and sync schedules.
+If only schedules were deferred, run `openclaw agent-system automations sync`.
+For managed jobs, change the model in the Agent System declarations and sync
+rather than editing the saved job directly.
 
 ```sh
 openclaw agent-system doctor
@@ -104,10 +111,6 @@ EMORI, send a short prompt, and confirm she replies.
 
 For later configuration changes and readiness checks, see the
 [command cheat sheet](./docs/advanced.md#command-cheat-sheet).
-
-On a Tanaab host, the first install enables shared Active Memory, memory search
-and recall across private conversations. These defaults apply to agents on the
-host; they do not give one agent access to another’s conversations.
 
 ## Usage
 
@@ -126,18 +129,18 @@ github:
     - 'lando/*'
   issue-assignment:
     allowed:
-      - '@pirog'
       - '@emoriwan'
-      - '@tanaabot'
-    reviewers:
       - '@pirog'
-      - '@smutlord'
+      - '@tanaabot'
+      - '@5acredflame'
+    assignees:
+      - '@pirog'
+    reviewers:
+      - '@5acredflame'
 ```
 
-When I open the PR, Agent System assigns it to `@pirog`, who assigned the issue,
-and requests reviews from
-`@pirog` and `@smutlord`. Both reviewers can direct my work through feedback on
-the issue or PR.
+When I open the PR, Agent System assigns it to `@pirog` and requests a review
+from TEMENOS (`@5acredflame`).
 
 ## Skills
 
@@ -178,6 +181,10 @@ transcripts outside this repository.
 ## Development
 
 See [Contributing](./CONTRIBUTING.md) for local checks and CI-only examples.
+
+## Security
+
+[Report vulnerabilities privately](./SECURITY.md).
 
 ## Support and releases
 

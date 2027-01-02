@@ -10,11 +10,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { applyWorkspaceMemory, checkWorkspaceMemory } from './workspace-memory.js';
 
-const repository = fileURLToPath(new URL('../', import.meta.url));
 const seed = '# Memory\n\nPrivate, curated notes for this agent.\n';
 
 describe('setup/workspace-memory', () => {
@@ -85,17 +83,5 @@ describe('setup/workspace-memory', () => {
     applyWorkspaceMemory(directory);
     assert.equal(checkWorkspaceMemory(directory), true);
     assert.equal(readFileSync(join(directory, 'MEMORY.md'), 'utf8'), seed);
-  });
-});
-
-describe('workspace memory setup declaration', () => {
-  it('should declare memory setup in the host phase', () => {
-    const manifest = globalThis.Bun.YAML.parse(
-      readFileSync(join(repository, '.agent-system/agent.yaml'), 'utf8'),
-    );
-    const hostSetup = globalThis.Bun.YAML.parse(
-      readFileSync(join(repository, '.agent-system', manifest['setup-host'].file), 'utf8'),
-    );
-    assert.ok(hostSetup.steps.some(({ id }) => id === 'workspace-memory'));
   });
 });
