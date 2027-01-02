@@ -1,5 +1,7 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+## v1.2.0 - [January 2, 2027](https://github.com/tanaabased/emori/releases/tag/v1.2.0)
+
 ### Upgrade notes
 
 - After upload, `backup-agent` moves managed nightlies beyond the newest five to Google Drive’s trash, leaving manual and legacy backups alone. [#215](https://github.com/tanaabased/emori/pull/215)
