@@ -4,7 +4,7 @@
       "emori": {
         "tools": {
           "profile": "coding",
-          "alsoAllow": ["message"],
+          "alsoAllow": ["message", "browser"],
           "exec": {
             "mode": "auto"
           },

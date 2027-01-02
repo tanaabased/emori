@@ -70,6 +70,7 @@ describe('setup/openclaw-config', () => {
       'agent_system_git',
       'agent_system_github',
       'message',
+      'browser',
     ]);
     assert.equal(patch.agents.entries.emori.modelPolicy, undefined);
     assert.deepEqual(current.agents.entries.emori.modelPolicy.allow, [
@@ -85,6 +86,22 @@ describe('setup/openclaw-config', () => {
       },
       unrelatedBinding,
     ]);
+  });
+
+  it('should detect a missing browser grant and converge once it is applied', () => {
+    const current = buildPatch();
+    delete current.agents.entries.emori.tools.message.crossContext;
+    const tools = current.agents.entries.emori.tools;
+    tools.alsoAllow = ['message', 'custom_tool'];
+
+    const patch = buildPatch(current);
+    assert.equal(configPatchSatisfied(current, patch), false);
+    assert.equal(patch.agents.entries.emori.tools.profile, 'coding');
+    assert.equal(patch.tools, undefined);
+
+    tools.alsoAllow = patch.agents.entries.emori.tools.alsoAllow;
+    assert.deepEqual(tools.alsoAllow, ['message', 'custom_tool', 'browser']);
+    assert.equal(configPatchSatisfied(current, buildPatch(current)), true);
   });
 
   it('should preserve explicit IMESSAGE access policy and remove only CANON skill discovery', () => {
