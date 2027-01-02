@@ -23,7 +23,7 @@ function isDirectory(path) {
 
 function requireCanon() {
   const canon = canonPath();
-  if (!isDirectory(join(canon, '.git'))) throw new Error('Canon is not ready.');
+  if (!isDirectory(join(canon, '.git'))) throw new Error('CANON is not ready.');
   return canon;
 }
 
@@ -44,7 +44,7 @@ const loadPaths = 'plugins.load.paths';
 
 function canonPaths(canon, paths) {
   if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
-    throw new Error('Invalid OpenClaw plugin paths.');
+    throw new Error('invalid OPENCLAW plugin paths.');
   }
   const dist = join(canon, 'dist');
   const home = resolve(canon, '../..');
@@ -100,7 +100,7 @@ export function reconcileCanonPlugin(canon, ops) {
   }
 
   const { paths, next, linked, clean } = registration(canon, ops.read);
-  if (!linked) throw new Error('Canon build was not linked.');
+  if (!linked) throw new Error('CANON build was not linked.');
   if (!clean) {
     ops.run('openclaw', [
       'config',
@@ -117,6 +117,6 @@ export function reconcileCanonPlugin(canon, ops) {
     !registration(canon, ops.read).clean ||
     !canonPluginInspectionHealthy(ops.inspect('tanaab'), canon)
   ) {
-    throw new Error('Canon plugin registration did not converge.');
+    throw new Error('CANON plugin registration did not converge.');
   }
 }

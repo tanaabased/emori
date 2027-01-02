@@ -49,7 +49,7 @@ function mergeUniqueStrings(current, desired) {
 export function loadOpenClawConfigFragment(path = configFragmentPath) {
   return requireObject(
     parseJson(readFileSync(path, 'utf8'), 'openclaw.patch.json'),
-    'EMORI OpenClaw config fragment',
+    'EMORI OPENCLAW config fragment',
   );
 }
 
@@ -85,31 +85,31 @@ export function nextImessageBindings(bindings, desiredRoute) {
 }
 
 export function buildOpenClawConfigPatch(fragment, current, options) {
-  const patch = structuredClone(requireObject(fragment, 'EMORI OpenClaw config fragment'));
+  const patch = structuredClone(requireObject(fragment, 'EMORI OPENCLAW config fragment'));
   const currentTools = current?.agents?.entries?.[agentId]?.tools;
-  if (currentTools !== undefined) requireObject(currentTools, 'OpenClaw EMORI tools config');
+  if (currentTools !== undefined) requireObject(currentTools, 'OPENCLAW EMORI tools config');
 
   const patchTools = requireObject(
     patch?.agents?.entries?.[agentId]?.tools,
-    'EMORI OpenClaw tools fragment',
+    'EMORI OPENCLAW tools fragment',
   );
   patchTools.alsoAllow = mergeUniqueStrings(
-    requireStringArray(currentTools?.alsoAllow, 'OpenClaw EMORI additional tool grants'),
+    requireStringArray(currentTools?.alsoAllow, 'OPENCLAW EMORI additional tool grants'),
     requireStringArray(patchTools.alsoAllow, 'EMORI additional tool grants'),
   );
 
   const currentBindings = current?.bindings ?? [];
-  if (!Array.isArray(currentBindings)) throw new Error('OpenClaw bindings are invalid.');
+  if (!Array.isArray(currentBindings)) throw new Error('OPENCLAW bindings are invalid.');
   if (!Array.isArray(patch.bindings) || patch.bindings.length !== 1) {
-    throw new Error('EMORI OpenClaw bindings fragment is invalid.');
+    throw new Error('EMORI OPENCLAW bindings fragment is invalid.');
   }
-  const desiredRoute = requireObject(patch.bindings[0], 'EMORI iMessage route fragment');
-  requireObject(desiredRoute.match, 'EMORI iMessage route match fragment');
+  const desiredRoute = requireObject(patch.bindings[0], 'EMORI IMESSAGE route fragment');
+  requireObject(desiredRoute.match, 'EMORI IMESSAGE route match fragment');
   patch.bindings = nextImessageBindings(currentBindings, desiredRoute);
 
   const currentChannel = current?.channels?.imessage;
   if (currentChannel !== undefined) {
-    requireObject(currentChannel, 'OpenClaw iMessage channel config');
+    requireObject(currentChannel, 'OPENCLAW IMESSAGE channel config');
     if (currentChannel.defaultAccount !== undefined) {
       delete patch.channels.imessage.defaultAccount;
     }
@@ -120,7 +120,7 @@ export function buildOpenClawConfigPatch(fragment, current, options) {
 
   const currentExtraDirs = current?.skills?.load?.extraDirs;
   if (currentExtraDirs !== undefined) {
-    const extraDirs = requireStringArray(currentExtraDirs, 'OpenClaw extra skill directories');
+    const extraDirs = requireStringArray(currentExtraDirs, 'OPENCLAW extra skill directories');
     const retainedDirs = withoutCanonSkillDir(extraDirs, options.canonPath, options.home);
     if (retainedDirs.length !== extraDirs.length) {
       patch.skills ??= {};
@@ -152,7 +152,7 @@ function desiredConfig() {
   const home = process.env.HOME;
   if (!home) throw new Error('HOME is unavailable.');
   const vectorExtensionPath = installedVectorExtensionPath();
-  if (!existsSync(vectorExtensionPath)) throw new Error('SQLite vector extension is unavailable.');
+  if (!existsSync(vectorExtensionPath)) throw new Error('SQLITE vector extension is unavailable.');
   const current = inspectConfig();
   const patch = buildOpenClawConfigPatch(loadOpenClawConfigFragment(), current, {
     canonPath: resolve(home, 'tanaab', 'canon'),

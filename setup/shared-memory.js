@@ -6,7 +6,7 @@ export function sharedMemoryPatch({ plugins = {}, memory = {} }) {
   const id = 'active-memory';
   if (plugins.enabled === false || plugins.deny?.includes(id)) {
     throw new Error(
-      'Host plugin policy blocks Active Memory. Check plugins.enabled and plugins.deny.',
+      'host plugin policy blocks ACTIVE MEMORY. check plugins.enabled and plugins.deny.',
     );
   }
   const patch = {
@@ -35,5 +35,5 @@ export function applySharedMemory() {
   const input = JSON.stringify(patch);
   run('openclaw', ['config', 'patch', '--stdin', '--dry-run', '--json'], { input });
   run('openclaw', ['config', 'patch', '--stdin'], { input });
-  if (!checkSharedMemory()) throw new Error('Shared memory settings did not converge.');
+  if (!checkSharedMemory()) throw new Error('shared memory settings did not converge.');
 }

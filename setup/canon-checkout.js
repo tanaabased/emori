@@ -26,7 +26,7 @@ export function checkCanonCheckout() {
   requireGit();
   const canon = canonPath();
   if (existsSync(canon) && !isDirectory(join(canon, '.git'))) {
-    throw new Error('The Canon path exists but is not a Git checkout.');
+    throw new Error('the CANON path exists but is not a git checkout.');
   }
   return isDirectory(join(canon, '.git'));
 }
@@ -36,7 +36,7 @@ export function applyCanonCheckout() {
   const canon = canonPath();
   if (existsSync(canon)) {
     if (!isDirectory(join(canon, '.git'))) {
-      throw new Error('The Canon path exists but is not a Git checkout.');
+      throw new Error('the CANON path exists but is not a git checkout.');
     }
     return;
   }

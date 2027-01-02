@@ -8,25 +8,25 @@ the [README quickstart](../README.md#quickstart) for initial setup.
 Run individual commands as needed from the installed checkout.
 
 ```sh
-# Validate without applying changes.
+# validate without applying changes.
 openclaw agent-system validate
 
-# Apply workspace configuration and run setup.
+# apply workspace configuration and run setup.
 openclaw agent-system install --yes
 
-# Check installed state without changing it.
+# check installed state without changing it.
 openclaw agent-system doctor
 
-# Skip all setup checks and tasks; this does not establish full setup readiness.
+# skip all setup checks and tasks; this does not establish full setup readiness.
 openclaw agent-system install --skip-setup
 
-# Confirm the GitHub identity is emoriwan.
+# confirm the GITHUB identity is emoriwan.
 openclaw agent-system tool gh -- api user --jq .login
 
-# Check installed schedules after applying automation changes.
+# check installed schedules after applying automation changes.
 openclaw agent-system automations list
 
-# Inspect recent backup and update runs.
+# inspect recent backup and update runs.
 openclaw agent-system automations runs backup-agent --limit 10
 openclaw agent-system automations runs update-shared-sources --limit 10
 openclaw agent-system automations runs update-agent --limit 10

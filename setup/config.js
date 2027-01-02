@@ -13,6 +13,6 @@ export function configPathUnset(result, path) {
 export function readConfigValue(path) {
   const result = run('openclaw', ['config', 'get', path, '--json'], { allowFailure: true });
   if (configPathUnset(result, path)) return undefined;
-  if (result.status !== 0) throw new Error(`OpenClaw could not inspect ${path}.`);
+  if (result.status !== 0) throw new Error(`OPENCLAW could not inspect ${path}.`);
   return parseJson(result.stdout, `openclaw config get ${path}`);
 }

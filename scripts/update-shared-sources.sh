@@ -10,7 +10,7 @@ update_source() {
   local revision=— before= detail status rc=0
 
   if ! cd "$directory"; then
-    printf '| %s | ❌ Failed | — | Checkout unavailable. |\n' "$name"
+    printf '| %s | ❌ failed | — | checkout unavailable. |\n' "$name"
     return 1
   fi
 
@@ -23,44 +23,44 @@ update_source() {
       revision="$before → $revision"
     fi
     if bun install --frozen-lockfile >&2; then
-      detail='Dependencies installed.'
-      if [ "$name" = 'Canon' ]; then
+      detail='dependencies installed.'
+      if [ "$name" = 'CANON' ]; then
         if bun run build:plugin >&2; then
-          detail="$detail Plugin built."
+          detail="$detail plugin built."
         else
           rc=$?
-          detail="$detail Plugin build failed (exit $rc)."
+          detail="$detail plugin build failed (exit $rc)."
         fi
-      elif [ "$name" = 'Agent System' ]; then
+      elif [ "$name" = 'AGENT SYSTEM' ]; then
         if bun run sync >&2; then
-          detail="$detail Build/sync completed."
+          detail="$detail build/sync completed."
         else
           rc=$?
-          detail="$detail Build/sync failed (exit $rc)."
+          detail="$detail build/sync failed (exit $rc)."
         fi
       fi
     else
       rc=$?
-      detail="Dependency install failed (exit $rc)."
+      detail="dependency install failed (exit $rc)."
     fi
   else
     rc=$?
-    detail="Git pull failed (exit $rc)."
+    detail="git pull failed (exit $rc)."
   fi
 
-  status='✅ Complete'
+  status='✅ complete'
   if [ "$rc" -ne 0 ]; then
-    status='❌ Failed'
+    status='❌ failed'
   fi
   printf '| %s | %s | %s | %s |\n' "$name" "$status" "$revision" "$detail"
   return "$rc"
 }
 
 result=0
-canon=$(update_source Canon "$HOME/tanaab/canon") || result=$?
-agent_system=$(update_source 'Agent System' "$HOME/tanaab/openclaw-agent-system") || result=$?
+canon=$(update_source CANON "$HOME/tanaab/canon") || result=$?
+agent_system=$(update_source 'AGENT SYSTEM' "$HOME/tanaab/openclaw-agent-system") || result=$?
 maintenance_report update-shared-sources 'UPDATE SOURCES' "$result" \
-  '| Repository | Status | Revision | Result |' '| --- | --- | --- | --- |' \
+  '| REPOSITORY | STATUS | REVISION | RESULT |' '| --- | --- | --- | --- |' \
   "$canon" "$agent_system" '' \
-  'Running Gateway activation was not checked. No Gateway restart was performed.' || :
+  'running GATEWAY activation was not checked. no GATEWAY restart was performed.' || :
 exit "$result"

@@ -28,7 +28,7 @@ jobs:
         with:
           package-field: devDependencies.openclaw
           agent-system: github:tanaabased/openclaw-agent-system#main
-          # Keep this lowercase profile until tanaabased/actions#76 ships in setup-openclaw@v1.
+          # keep this lowercase profile until tanaabased/actions#76 ships in setup-openclaw@v1.
           profile: ci-emori-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.example }}
       - name: Set up Bun
         uses: tanaabased/actions/setup-bun@v1
@@ -46,7 +46,7 @@ jobs:
           TMPDIR: ${{ github.workspace }}/examples/${{ matrix.example }}/.tmp
         run: |
           mkdir -p "$TMPDIR"
-          # Preserve the action-installed OpenClaw's position on PATH.
+          # preserve the action-installed OPENCLAW's position on PATH.
           leia "examples/${{ matrix.example }}/README.md" --retry 0
       - name: RUNNING A LEVEL THREE DIAGNOSTICS
         if: ${{ failure() && matrix.example != 'setup' }}
@@ -55,7 +55,7 @@ jobs:
           if [[ -d "${OPENCLAW_WORKSPACE:-}" ]]; then
             openclaw-diagnostics
           else
-            echo "No OpenClaw workspace was created; see the scenario failure output above."
+            echo "no OPENCLAW workspace was created. see the scenario failure output above."
           fi
       - name: Report install and Gateway diagnostics
         if: ${{ failure() && matrix.example == 'setup' }}
@@ -72,17 +72,17 @@ jobs:
               blocked: (.blocked | if . == null then null else {component, code} end),
               unattempted: [.unattempted[]? | {component, stepId, code}][:30]
             }' "$report" > "$TMPDIR/setup-diagnostic.json" &&
-              head -c 8192 "$TMPDIR/setup-diagnostic.json" || echo 'Install report could not be parsed.'
+              head -c 8192 "$TMPDIR/setup-diagnostic.json" || echo 'install report could not be parsed.'
           else
-            echo 'No install report was produced.'
+            echo 'no install report was produced.'
           fi
           gateway_redactor="$(dirname "$(command -v openclaw-gateway)")/lib/redact-stream.mjs"
           if gateway_log=$(openclaw-gateway log-path 2>/dev/null) && [[ -f "$gateway_log" ]]; then
             if tail -n 30 "$gateway_log" | node "$gateway_redactor" > "$TMPDIR/setup-gateway-redacted.log" 2>/dev/null; then
               tail -c 8192 "$TMPDIR/setup-gateway-redacted.log"
             else
-              echo 'Redacted Gateway log unavailable.'
+              echo 'redacted GATEWAY log unavailable.'
             fi
           else
-            echo 'Gateway log unavailable.'
+            echo 'GATEWAY log unavailable.'
           fi

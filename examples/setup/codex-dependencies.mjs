@@ -8,7 +8,7 @@ const [hostOutput, codexReport] = process.argv.slice(2);
 const hostVersion = hostOutput.match(
   /(?:^|\s)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)(?:\s|$)/,
 )?.[1];
-assert.ok(hostVersion, 'Expected a version from openclaw --version');
+assert.ok(hostVersion, 'expected a version from openclaw --version');
 const codex = readJson(codexReport);
 const pluginPath = join(codex.plugin.rootDir, 'package.json');
 const plugin = readJson(pluginPath);

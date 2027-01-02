@@ -60,7 +60,7 @@ process.stdout.write(JSON.stringify(config[section] ?? {}));
     });
   }
 
-  it('should accept converged configuration without memory, hook, or Doctor runtime probes', () => {
+  it('should accept converged configuration without memory, hook, or DOCTOR runtime probes', () => {
     const result = check();
     assert.equal(result.status, 0, result.stderr);
   });
@@ -100,6 +100,6 @@ process.stdout.write(JSON.stringify(config[section] ?? {}));
     unlinkSync(vectorExtensionPath);
     const result = check();
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /SQLite vector extension is unavailable/u);
+    assert.match(result.stderr, /SQLITE vector extension is unavailable/u);
   });
 });

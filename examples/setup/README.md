@@ -30,7 +30,7 @@ requiring unrelated steps to stay in a particular order.
 ## Setup
 
 ```bash
-# should store EMORI's 1Password service account credential in the isolated profile
+# should store EMORI's 1PASSWORD service account credential in the isolated profile
 test -n "${OP_SERVICE_ACCOUNT_TOKEN:-}"
 openclaw agent-system credentials set op --from-env
 
@@ -73,7 +73,7 @@ openclaw plugins list --json | jq -e 'all(.plugins[]; .id != "codex")'
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
 openclaw agent-system install --yes --json > "${TMPDIR}/setup-install.json" 2> "${TMPDIR}/setup-install.stderr" || {
-  printf 'Agent System install exited with status %s\n' "$?" >&2
+  printf 'AGENT SYSTEM install exited with status %s\n' "$?" >&2
   exit 1
 }
 jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
@@ -88,12 +88,12 @@ jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
 test -d "$GITHUB_WORKSPACE/memory"
 test -f "$GITHUB_WORKSPACE/MEMORY.md"
 
-# should authenticate to GitHub as EMORI
+# should authenticate to GITHUB as EMORI
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
 openclaw agent-system tool gh -- api user --jq .login 2> "${TMPDIR}/setup-identity.stderr" | grep -Fxq emoriwan
 
-# should expose the checked-out Canon plugin with at least one skill
+# should expose the checked-out CANON plugin with at least one skill
 git -C "$HOME/tanaab/canon" remote get-url origin | grep -Fx 'git@github.com:tanaabased/canon.git'
 openclaw plugins inspect tanaab --json | jq -e --arg dist "$HOME/tanaab/canon/dist" '
   .plugin.rootDir == $dist and .install.sourcePath == $dist and
@@ -102,7 +102,7 @@ openclaw plugins inspect tanaab --json | jq -e --arg dist "$HOME/tanaab/canon/di
   (.install.acceptedSurface.skills | length > 0)
 '
 
-# should match the Codex plugin to the host and the CLI to the plugin
+# should match the CODEX plugin to the host and the CLI to the plugin
 openclaw plugins inspect codex --json > "${TMPDIR}/codex.json"
 node "$GITHUB_WORKSPACE/examples/setup/codex-dependencies.mjs" "$(openclaw --version)" "${TMPDIR}/codex.json"
 
@@ -124,14 +124,14 @@ openclaw config get agents.entries.emori.tools --json | jq -e '
   (.exec.pathPrepend | length) > 0
 '
 
-# should preserve Agent System grants while allowing only message sends
+# should preserve AGENT SYSTEM grants while allowing only message sends
 openclaw config get agents.entries.emori.tools --json | jq -e '
   (.alsoAllow | index("message")) != null and
   .message.actions.allow == ["send"] and
   (.message | has("crossContext") | not)
 '
 
-# should configure EMORI's iMessage route without changing session scope
+# should configure EMORI's IMESSAGE route without changing session scope
 openclaw config get channels.imessage --json | jq -e '
   .enabled == true and
   .defaultAccount == "emori" and
@@ -152,7 +152,7 @@ openclaw config get bindings --json | jq -e '
 '
 ! openclaw config get session.dmScope --json >/dev/null 2>&1
 
-# should leave Workshop mode unset on first install
+# should leave WORKSHOP mode unset on first install
 jq -e '
   ((.skills // {}) | has("workshop") | not) and
   ((.plugins.entries["skill-workshop"].config.autonomous // {}) | has("mode") | not)
@@ -191,7 +191,7 @@ openclaw hooks list --json | jq -e '
   .[0].enabledByConfig == false
 '
 
-# should leave a valid OpenClaw configuration
+# should leave a valid OPENCLAW configuration
 openclaw config validate --json | jq -e '.valid == true'
 
 # should preserve EMORI's clean checkouts

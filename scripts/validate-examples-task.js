@@ -6,4 +6,4 @@ for (const harness of harnesses) {
   compileHarness(harness);
 }
 
-process.stdout.write(`Validated ${harnesses.length} Leia scenarios without executing commands.\n`);
+process.stdout.write(`validated ${harnesses.length} LEIA scenarios without executing commands.\n`);

@@ -1,4 +1,4 @@
-# EMORI's dependencies, reconciled by Agent System's brew-dependencies setup step.
+# EMORI's dependencies, reconciled by AGENT SYSTEM's brew-dependencies setup step.
 
 tap "steipete/tap", trusted: true
 tap "openclaw/tap", trusted: true

@@ -5,7 +5,7 @@ export function inspectPlugin(id) {
   const inspection = parseJson(result.stdout, `openclaw plugins inspect ${id}`);
   if (result.status === 0 && inspection?.plugin?.id === id) return inspection;
 
-  // Only OpenClaw's explicit missing-plugin response permits installation.
+  // only OPENCLAW's explicit missing-plugin response permits installation.
   if (
     result.status === 1 &&
     inspection?.ok === false &&
@@ -15,7 +15,7 @@ export function inspectPlugin(id) {
   ) {
     return null;
   }
-  throw new Error(`OpenClaw could not inspect plugin ${id}.`);
+  throw new Error(`OPENCLAW could not inspect plugin ${id}.`);
 }
 
 export function pluginInspectionHealthy(inspection, id) {

@@ -6,7 +6,7 @@ import { openOpenClawAgentDatabase } from 'openclaw/plugin-sdk/sqlite-runtime';
 
 const [mode, path] = process.argv.slice(2);
 if (!path || (mode !== 'seed' && mode !== 'verify'))
-  throw new Error('Use seed <ready-file> or verify <database>.');
+  throw new Error('use seed <ready-file> or verify <database>.');
 
 const embedding = Buffer.from([0, 0, 128, 63]);
 

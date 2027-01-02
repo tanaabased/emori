@@ -7,7 +7,7 @@ const manifest = globalThis.Bun.YAML.parse(
 const { backup } = manifest;
 
 describe('EMORI backup policy (manifest)', () => {
-  it('should require OpenClaw state and respect Git ignore rules', () => {
+  it('should require OPENCLAW state and respect git ignore rules', () => {
     assert.equal(backup['openclaw-state'], 'required');
     assert.equal(backup['git-ignore'], true);
   });

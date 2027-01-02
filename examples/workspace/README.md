@@ -40,7 +40,7 @@ openclaw agents list --json | jq -e 'any(.[]; .id == "emori")'
 # should report EMORI identity from the workspace
 jq -e '.agentId == "emori" and .identity.name == "EMORI" and .identity.avatar == "avatars/emori.png"' "${TMPDIR}/identity.json"
 
-# should validate the resulting OpenClaw configuration
+# should validate the resulting OPENCLAW configuration
 openclaw config validate --json | jq -e '.valid == true'
 
 # should preserve the reviewed identity file byte-for-byte

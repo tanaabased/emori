@@ -68,7 +68,7 @@ describe('nightly backup (shell/filesystem component, fake managed services)', (
     assert.equal(card.id, 'backup-agent');
     assert.equal(card.format, 'markdown');
     assert.match(card.body, /^> ## ✅ BACKUP AGENT · RUN RESULTS\n/u);
-    assert.match(card.body, /Backup uploaded to Google Drive/u);
+    assert.match(card.body, /backup uploaded to GOOGLE DRIVE/u);
     const names = await readdir(output);
     assert(names.includes(reserved));
     assert(!names.includes(newArchive));
@@ -99,7 +99,7 @@ describe('nightly backup (shell/filesystem component, fake managed services)', (
       assert.notEqual(result.status, 0);
       const [card] = JSON.parse(result.stdout).cards;
       assert.match(card.body, /^> ## ❌ BACKUP AGENT · RUN FAILED\n/u);
-      assert.match(card.body, /Backup delivery failed/u);
+      assert.match(card.body, /backup delivery failed/u);
       assert.doesNotMatch(card.body, /Backup uploaded/u);
       assert.equal(await readFile(join(output, newArchive), 'utf8'), 'exact completed bytes');
       assert.equal((await calls()).length, mode === 'create-failure' ? 2 : 3);
@@ -123,7 +123,7 @@ describe('nightly backup (shell/filesystem component, fake managed services)', (
       const result = run(mode);
       assert.notEqual(result.status, 0);
       const [card] = JSON.parse(result.stdout).cards;
-      assert.match(card.body, /Backup uploaded to Google Drive; remote retention failed/u);
+      assert.match(card.body, /backup uploaded to GOOGLE DRIVE\. remote retention failed/u);
       assert(!(await calls()).some((call) => call[1] === 'delete'));
       assert(!(await readdir(output)).includes(newArchive));
     });
@@ -140,7 +140,7 @@ describe('nightly backup (shell/filesystem component, fake managed services)', (
     const result = run('cleanup-failure');
     assert.notEqual(result.status, 0);
     const [card] = JSON.parse(result.stdout).cards;
-    assert.match(card.body, /Backup uploaded to Google Drive; local cleanup failed/u);
+    assert.match(card.body, /backup uploaded to GOOGLE DRIVE\. local cleanup failed/u);
     assert(!(await calls()).some((call) => call[1] === 'ls'));
   });
 

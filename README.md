@@ -60,10 +60,10 @@ mkdir -p ~/tanaab
 git clone https://github.com/tanaabased/emori.git ~/tanaab/emori
 cd ~/tanaab/emori
 
-# Use EMORI's managed SSH identity for subsequent repository work.
+# use EMORI's managed SSH identity for subsequent repository work.
 git remote set-url origin git@github.com:tanaabased/emori.git
 
-# Store the service account token at the masked prompt.
+# store the service account token at the masked prompt.
 openclaw agent-system credentials set op
 openclaw agent-system validate
 openclaw agent-system install --yes
@@ -101,7 +101,7 @@ rather than editing the saved job directly.
 openclaw agent-system doctor
 openclaw agent-system automations list
 
-# Confirm the GitHub identity is emoriwan.
+# confirm the GITHUB identity is emoriwan.
 openclaw agent-system tool gh -- api user --jq .login
 ```
 

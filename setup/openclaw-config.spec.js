@@ -87,7 +87,7 @@ describe('setup/openclaw-config', () => {
     ]);
   });
 
-  it('should preserve explicit iMessage access policy and remove only Canon skill discovery', () => {
+  it('should preserve explicit IMESSAGE access policy and remove only CANON skill discovery', () => {
     const patch = buildPatch({
       channels: { imessage: { dmPolicy: 'allowlist', groupPolicy: 'disabled' } },
       skills: {
@@ -106,7 +106,7 @@ describe('setup/openclaw-config', () => {
     );
   });
 
-  it('should preserve a shared iMessage default, other account, and route', () => {
+  it('should preserve a shared IMESSAGE default, other account, and route', () => {
     const otherAccount = { enabled: true, name: 'operator account' };
     const otherRoute = {
       type: 'route',
@@ -133,7 +133,7 @@ describe('setup/openclaw-config', () => {
     assert.deepEqual(patch.bindings, [otherRoute, loadOpenClawConfigFragment().bindings[0]]);
   });
 
-  it('should establish the iMessage default on a fresh profile and converge on repeat', () => {
+  it('should establish the IMESSAGE default on a fresh profile and converge on repeat', () => {
     const initialPatch = buildPatch();
     assert.equal(initialPatch.channels.imessage.defaultAccount, 'emori');
 
@@ -152,7 +152,7 @@ describe('setup/openclaw-config', () => {
   });
 
   for (const mode of [undefined, 'off', 'propose', 'auto']) {
-    it(`should leave Workshop mode ${mode ?? 'unset'} and recognize converged config`, () => {
+    it(`should leave WORKSHOP mode ${mode ?? 'unset'} and recognize converged config`, () => {
       const current = buildPatch();
       delete current.agents.entries.emori.tools.message.crossContext;
       delete current.skills;

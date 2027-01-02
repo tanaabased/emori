@@ -11,13 +11,13 @@ Run these checks before proposing a change;
 they validate the repository without installing or reconfiguring a live agent.
 
 ```sh
-# Install the locked development dependencies.
+# install the locked development dependencies.
 bun install --frozen-lockfile --ignore-scripts
 
-# Check code, formatting, all local skills, and Leia syntax.
+# check code, formatting, all local skills, and LEIA syntax.
 bun run lint
 
-# Run local tests without installing or changing a live agent.
+# run local tests without installing or changing a live agent.
 bun run test
 ```
 

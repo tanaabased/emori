@@ -8,7 +8,7 @@ function inspectPath(path, expectedType) {
     const stats = lstatSync(path);
     if (expectedType === 'directory' && stats.isDirectory()) return true;
     if (expectedType === 'file' && stats.isFile()) return true;
-    throw new Error(`Workspace memory path has conflicting type: ${path}`);
+    throw new Error(`workspace memory path has conflicting type: ${path}`);
   } catch (error) {
     if (error.code === 'ENOENT') return false;
     throw error;

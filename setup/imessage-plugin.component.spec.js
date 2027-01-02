@@ -14,7 +14,7 @@ const missing = {
   },
 };
 
-describe('setup/plugin', () => {
+describe('setup/imessage-plugin', () => {
   let directory;
 
   beforeEach(() => {

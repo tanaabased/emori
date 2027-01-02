@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Keep previously installed schedules working until the manifest is reapplied.
+// keep previously installed schedules working until the manifest is reapplied.
 import { fileURLToPath } from 'node:url';
 
 import { spawn } from 'bun';

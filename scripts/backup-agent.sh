@@ -7,11 +7,11 @@ source "${BASH_SOURCE[0]%/*}/maintenance-report.sh"
 report_backup() {
   local result=$? message
   if [ "$result" -eq 0 ]; then
-    message='Backup uploaded to Google Drive. Local cleanup and remote retention complete.'
+    message='backup uploaded to GOOGLE DRIVE. local cleanup and remote retention complete.'
   elif $delivered; then
-    message="Backup uploaded to Google Drive; $stage failed. Exit $result."
+    message="backup uploaded to GOOGLE DRIVE. $stage failed. exit $result."
   else
-    message="Backup delivery failed during $stage. Local archive retained if created. Exit $result."
+    message="backup delivery failed during $stage. local archive retained if created. exit $result."
   fi
   maintenance_report backup-agent 'BACKUP AGENT' "$result" "$message" || :
   exit "$result"
@@ -24,7 +24,7 @@ trap report_backup EXIT
 gog=${AGENT_SYSTEM_GOG:?}
 stage='destination verification'
 folder=1rSRlVHUrApaqxpNZVAO_IXnVuVhdiZVV
-# The archive contains private agent state; do not upload to a shared drive or public folder.
+# the archive contains private agent state. keep it out of shared drives and public folders.
 "$gog" drive get "$folder" --fields id,mimeType,driveId,capabilities,permissions |
   jq -e --arg folder "$folder" '
     .file | .id == $folder and .mimeType == "application/vnd.google-apps.folder" and
@@ -33,7 +33,7 @@ folder=1rSRlVHUrApaqxpNZVAO_IXnVuVhdiZVV
   ' > /dev/null
 
 stage='archive creation'
-printf 'Creating agent backup\n' >&2
+printf 'creating agent backup\n' >&2
 created=$(openclaw agent-system backup create --json)
 archive=$(jq -er 'select(.status == "created" and .agentId == "emori") | .archive | strings' <<< "$created")
 output=$(jq -er '.settings.output | strings | select(startswith("/"))' <<< "$created")
@@ -57,7 +57,7 @@ file_fields='id,name,mimeType,parents,ownedByMe,trashed'
 files='[]'
 seen='[]'
 page=''
-# use My Drive only: GoG defaults to allDrives, where DRIVE can return partial search results.
+# use MY DRIVE only because gog defaults to allDrives, which can return partial results.
 while :; do
   args=(drive ls --parent "$folder" --all-drives=false --query 'trashed = false' --max 100
     --fields "files($file_fields),nextPageToken,incompleteSearch")
@@ -90,7 +90,7 @@ excess=$(jq -cr --arg remote "$remote" --arg nightly "$nightly" \
         map(select(.id != $remote)) | sort_by(.name, .id) | reverse | .[4:] | .[]
       else error("confirmed upload missing from managed listing")
       end
-    else error("invalid or duplicate Drive listing entries")
+    else error("invalid or duplicate DRIVE listing entries")
     end
   ' <<< "$files")
 while IFS= read -r candidate; do
@@ -102,6 +102,6 @@ while IFS= read -r candidate; do
       --arg pattern "^emori-nightly-$pattern$" --arg folder "$folder" '
         .file | .id == $id and .name == $expected and ('"$eligible"')
       ' >/dev/null
-  # GOG drive delete moves items to trash unless --permanent is supplied.
+  # gog drive delete moves items to trash unless --permanent is supplied.
   "$gog" drive delete --force -- "$id" >/dev/null
 done <<< "$excess"
