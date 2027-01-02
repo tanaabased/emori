@@ -30,8 +30,9 @@ identity, tool credentials, and GitHub work intake.
 1. Provision the Mac with [Agentbox](https://github.com/tanaabased/agentbox#quickstart).
    Use OpenClaw from [`devDependencies.openclaw`](./package.json), Node.js from
    [`.node-version`](./.node-version), and Bun 1.x (1.4.0 or newer).
-2. Install [Agent System](https://github.com/tanaabased/openclaw-agent-system#installation)
-   on the OpenClaw host.
+2. Install [Agent System from `main`](https://github.com/tanaabased/openclaw-agent-system/blob/main/DEVELOPMENT.md#install-from-source)
+   on the OpenClaw host. Version `v0.10.0` rejects `github.issue-assignment.assignees`
+   in EMORI’s manifest.
 3. Configure the [manifest's environment sources](./.agent-system/agent.yaml)
    for EMORI's 1Password service account. Follow Agent System's
    [Google onboarding](https://github.com/tanaabased/openclaw-agent-system/blob/main/tools/google/README.md#per-agent-onboarding)

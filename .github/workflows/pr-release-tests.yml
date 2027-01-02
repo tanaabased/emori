@@ -1,0 +1,37 @@
+# model-template: pr-release-tests.yml.mtpl.txt
+# model-template-partials: [release-repo-steps.yml.mtpl.txt]
+# model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+
+name: Release Tests
+
+on:
+  pull_request:
+
+jobs:
+  publish-repo:
+    name: Rehearse repository release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      VERSION: v0.0.0-ci.${{ github.run_id }}
+    steps:
+      # model-template-partial: release-repo-steps.yml.mtpl.txt
+      - name: Checkout release source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare repository release
+        uses: tanaabased/actions/publish-repo@v1
+        with:
+          dry-run: true
+          version: ${{ env.VERSION }}
+          release-date: ${{ github.event.pull_request.created_at }}
+          release-url: ${{ github.event.pull_request.html_url }}
+      # /model-template-partial
+      - name: Verify prepared version and changelog
+        run: |
+          jq -e --arg version "${VERSION#v}" '.version == $version' package.json
+          grep -Fq "## $VERSION - [" CHANGELOG.md

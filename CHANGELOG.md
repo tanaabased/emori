@@ -1,10 +1,32 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
-### Changes
+### Upgrade notes
 
-- Setup enables Active Memory, memory search and recall across private conversations
-  as host-wide defaults, including when previously disabled. Agents with explicit
-  search settings keep their overrides. [#236](https://github.com/tanaabased/emori/issues/236)
+- After upload, `backup-agent` moves managed nightlies beyond the newest five to Google Drive’s trash, leaving manual and legacy backups alone. [#215](https://github.com/tanaabased/emori/pull/215)
+- Install [Agent System from `main`](https://github.com/tanaabased/openclaw-agent-system/blob/main/DEVELOPMENT.md#install-from-source) because `v0.10.0` rejects `github.issue-assignment.assignees`. [c46c4fd](https://github.com/tanaabased/emori/commit/c46c4fd03fff6a40435737f5a044d924f967ae9d)
+- Review host policy before setup re-enables Active Memory, search and private cross-chat recall by default, preserving explicit per-agent search settings. [#236](https://github.com/tanaabased/emori/issues/236)
+- Run `openclaw agent-system install --yes` in EMORI’s checkout for recall and browser access because nightly updates skip setup. [#237](https://github.com/tanaabased/emori/pull/237) [#239](https://github.com/tanaabased/emori/pull/239)
+
+### Features
+
+- Added independent PR reviews focused on what users see, how they recover from errors and how they verify the outcome. [#224](https://github.com/tanaabased/emori/pull/224)
+- Enabled OpenClaw’s native browser for frontend checks while keeping EMORI’s coding profile. [#239](https://github.com/tanaabased/emori/pull/239)
+- Expanded scheduled issue pickup to the EMORI, TEMENOS and Agent System milestones, with a limit of one issue per project per scan. [#209](https://github.com/tanaabased/emori/pull/209)
+
+### Improvements
+
+- Assigned EMORI’s PRs to `@pirog` and made TEMENOS (`@5acredflame`) the sole automatic reviewer. [#232](https://github.com/tanaabased/emori/pull/232) [c46c4fd](https://github.com/tanaabased/emori/commit/c46c4fd03fff6a40435737f5a044d924f967ae9d)
+- Changed setup to build Canon’s OpenClaw plugin, link `~/tanaab/canon/dist` and verify the loaded plugin path. [8236dad](https://github.com/tanaabased/emori/commit/8236dadeaaa46c26478d895a75c8a074f513cf2f) [41ea58d](https://github.com/tanaabased/emori/commit/41ea58d4d1763fbe41ad0a7534a5d521bdbeb270)
+- Moved skill authoring from `$emori-skill-author` to Canon’s `$tanaab-skill-advisor`. [#237](https://github.com/tanaabased/emori/pull/237)
+- Redesigned Codex skill icons to distinguish categories. [#212](https://github.com/tanaabased/emori/pull/212)
+- Refined EMORI’s everyday replies and added a first-reply check to the installation guide. [#237](https://github.com/tanaabased/emori/pull/237) [38c2b8b](https://github.com/tanaabased/emori/commit/38c2b8b)
+- Standardized headings in maintenance reports. [#213](https://github.com/tanaabased/emori/pull/213)
+- Switched the default, medium and high profiles to `openai/gpt-6.3-astra` and kept `openai/gpt-6.2-sol` for low. [ba24392](https://github.com/tanaabased/emori/commit/ba24392422a2a27f8c0a5ec756dee21e48501150)
+- Updated the OpenClaw version used for development and installed setup checks to `2026.12.24`. [#237](https://github.com/tanaabased/emori/pull/237)
+
+### Bug fixes
+
+- Stopped forcing Skill Workshop autonomy off so OpenClaw uses its default when unset and preserves explicit modes, including `off`. [#217](https://github.com/tanaabased/emori/pull/217)
 
 ## v1.1.0 - [November 22, 2026](https://github.com/tanaabased/emori/releases/tag/v1.1.0)
 
