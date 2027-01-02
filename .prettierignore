@@ -9,5 +9,7 @@ _site
 bun.lock
 skills/**/assets/*.svg
 
-# Skill templates contain nested frontmatter that Prettier rewrites into invalid scaffolds.
-skills/skill-author/templates/*.md
+
+**/.temp/
+**/.tmp/
+**/.scratch/

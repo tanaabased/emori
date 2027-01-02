@@ -18,7 +18,7 @@ not depend on live milestone state; intake lifecycle belongs to Agent System.
 
 Configuration is not execution. This scenario sends no messages, runs no skills
 or model turns, and does not test memory indexing or recall. It does not reinstall;
-explicit Workshop modes are covered by the [configuration unit tests](../../lib/setup/test/openclaw-config.spec.js).
+explicit Workshop modes are covered by the [configuration unit tests](../../setup/openclaw-config.spec.js).
 [Agent System](https://github.com/tanaabased/openclaw-agent-system/tree/main/examples/os-install-online)
 owns credential and intake lifecycle checks. Its
 [prerequisite tests](https://github.com/tanaabased/openclaw-agent-system/blob/main/test/codex-plugin-lifecycle.spec.ts)
@@ -102,10 +102,9 @@ openclaw plugins inspect tanaab --json | jq -e --arg dist "$HOME/tanaab/canon/di
   (.install.acceptedSurface.skills | length > 0)
 '
 
-# should resolve the Codex dependency pair owned by Agent System
-openclaw plugins inspect agent-system --json > "${TMPDIR}/agent-system.json"
+# should match the Codex plugin to the host and the CLI to the plugin
 openclaw plugins inspect codex --json > "${TMPDIR}/codex.json"
-node "$GITHUB_WORKSPACE/examples/setup/codex-dependencies.mjs" "${TMPDIR}/agent-system.json" "${TMPDIR}/codex.json"
+node "$GITHUB_WORKSPACE/examples/setup/codex-dependencies.mjs" "$(openclaw --version)" "${TMPDIR}/codex.json"
 
 # should select and bind the manifest-declared models and effort
 openclaw config get agents.entries.emori --json | jq -e --slurpfile expected "${TMPDIR}/setup-expected.json" '
@@ -174,6 +173,11 @@ node "$GITHUB_WORKSPACE/examples/setup/vector-extension.mjs" "$EXPECTED_VECTOR_E
 openclaw config get agents.entries.emori.memory.search.store.vector --json | jq -e \
   --arg extension "$EXPECTED_VECTOR_EXTENSION" \
   '.enabled == true and .extensionPath == $extension'
+
+# should enable shared recall on the first install
+shellcheck --version
+openclaw config get plugins.entries.active-memory --json | jq -e ' .enabled and .config.enabled'
+openclaw config get memory.search --json | jq -e '.enabled and .rememberAcrossConversations'
 
 # should enable private same-agent recall without the legacy memory hook
 openclaw config get agents.entries.emori.memory.search.rememberAcrossConversations --json | jq -e '. == true'

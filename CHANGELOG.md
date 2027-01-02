@@ -1,5 +1,11 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+### Changes
+
+- Setup enables Active Memory, memory search and recall across private conversations
+  as host-wide defaults, including when previously disabled. Agents with explicit
+  search settings keep their overrides. [#236](https://github.com/tanaabased/emori/issues/236)
+
 ## v1.1.0 - [November 22, 2026](https://github.com/tanaabased/emori/releases/tag/v1.1.0)
 
 ### Features

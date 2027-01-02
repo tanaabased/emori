@@ -8,19 +8,17 @@
   "bugs": "https://github.com/tanaabased/emori/issues",
   "homepage": "https://github.com/tanaabased/emori",
   "engines": {
-    "bun": ">=1.4.0",
+    "bun": ">=1.4.0 <2.0.0",
     "node": ">=24.22.1 <25.0.0 || >=26.12.1 <27.0.0"
   },
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@lando/leia": "2.0.0",
+    "@tanaab/canon": "1.1.0",
     "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "globals": "^17.15.1",
     "mocha": "^12.0.3",
-    "openclaw": "2026.12.9",
+    "openclaw": "2026.12.24",
     "prettier": "^3.10.3"
   },
   "scripts": {
@@ -29,10 +27,11 @@
     "leia": "bun ./node_modules/.bin/leia",
     "lint": "bun run lint:eslint && bun run lint:examples && bun run lint:skills && bun run format:check",
     "lint:eslint": "bun run --bun eslint .",
-    "test": "bun run test:unit",
-    "test:unit": "bun --bun mocha \"skills/*/test/**/*.spec.js\" \"lib/*/test/*.spec.js\"",
+    "test": "bun run test:unit && bun run test:component",
+    "test:unit": "bun --bun mocha \"{setup,backup,skills}/**/*.spec.js\" --exclude \"**/{.tmp,.temp,.scratch}/**\" --exclude \"**/*.component.spec.js\"",
     "lint:examples": "bun scripts/validate-examples-task.js",
     "validate": "bun run lint && bun run test",
-    "lint:skills": "bun scripts/validate-skills-task.js"
+    "lint:skills": "bun scripts/validate-skills-task.js",
+    "test:component": "node node_modules/mocha/bin/mocha.js \"{setup,backup,skills}/**/*.component.spec.js\" --exclude \"**/{.tmp,.temp,.scratch}/**\""
   }
 }

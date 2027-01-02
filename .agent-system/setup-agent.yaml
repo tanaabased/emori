@@ -23,6 +23,13 @@ steps:
       command: ./scripts/setup-imessage-plugin-task.js
       args: [apply]
       timeout-seconds: 1800
+  - id: shared-memory
+    check:
+      command: ./scripts/setup-shared-memory-task.js
+      args: [check]
+    apply:
+      command: ./scripts/setup-shared-memory-task.js
+      args: [apply]
   - id: openclaw-config
     check:
       command: ./scripts/setup-openclaw-config-task.js

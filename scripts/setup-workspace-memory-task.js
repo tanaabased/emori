@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { applyWorkspaceMemory, checkWorkspaceMemory } from '../lib/setup/workspace-memory.js';
-import runSetupTask from '../lib/setup/task.js';
+import { applyWorkspaceMemory, checkWorkspaceMemory } from '../setup/workspace-memory.js';
+import runSetupTask from '../setup/task.js';
 
 process.exitCode = runSetupTask(process.argv[2], {
   apply: applyWorkspaceMemory,
